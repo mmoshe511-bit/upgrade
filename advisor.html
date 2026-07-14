@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>כלי יועץ — פרופיל משקיע מלא | Upgrade</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap');
+
+  :root {
+    --navy: #0D1B3E;
+    --navy-light: #162247;
+    --gold: #C9A84C;
+    --gold-light: #e4c97a;
+    --white: #FFFFFF;
+    --gray: #8A8FA8;
+    --gray-light: #F4F5F8;
+    --gray-border: #E2E4EC;
+    --text: #1A1F36;
+    --green: #1ebe5d;
+    --red: #c0392b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Heebo', sans-serif;
+    background: var(--gray-light);
+    color: var(--text);
+    min-height: 100vh;
+    direction: rtl;
+  }
+
+  .header {
+    background: #0C1A3A;
+    padding: 18px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  }
+  .header img { height: 64px; object-fit: contain; display: block; }
+  .header-fallback { color: var(--gold); font-size: 22px; font-weight: 800; letter-spacing: 1px; }
+  .header-fallback span { color: white; }
+  .header-mode { color: rgba(255,255,255,0.5); font-size: 12px; margin-inline-start: 14px; border-inline-start: 1px solid rgba(255,255,255,0.2); padding-inline-start: 14px; }
+
+  .card {
+    background: var(--white);
+    border-radius: 22px;
+    box-shadow: 0 8px 40px rgba(13,27,62,0.10);
+  }
+
+  /* ===== TOPBAR ===== */
+  .topbar { max-width: 1400px; margin: 20px auto 0; padding: 0 20px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .topbar-title { font-size: 13px; font-weight: 700; color: var(--navy); white-space: nowrap; }
+  .topbar .form-group { flex: 1; min-width: 220px; margin-bottom: 0; }
+  .completion-pill { background: var(--white); border: 1px solid var(--gray-border); border-radius: 50px; padding: 9px 16px; font-size: 12.5px; color: var(--gray); white-space: nowrap; }
+  .completion-pill b { color: var(--navy); }
+  .btn-reset-top { padding: 12px 18px; border: 2px solid var(--gray-border); border-radius: 12px; background: var(--white); color: var(--gray); font-family: 'Heebo', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: all 0.2s; }
+  .btn-reset-top:hover { border-color: var(--navy); color: var(--navy); }
+
+  /* ===== QUICK GUIDE ===== */
+  .quick-guide { max-width: 1560px; margin: 20px auto 0; padding: 0 24px; }
+  .quick-guide .card { padding: 26px 28px; }
+  .qg-title { font-size: 15px; font-weight: 800; color: var(--navy); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .qg-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .qg-card { background: var(--gray-light); border-radius: 14px; padding: 16px 18px; border-top: 3px solid var(--gold); }
+  .qg-head { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
+  .qg-head span { font-size: 18px; }
+  .qg-text { font-size: 12px; line-height: 1.7; color: var(--text); }
+  @media (max-width: 1020px) { .qg-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) { .qg-grid { grid-template-columns: 1fr; } .quick-guide { padding: 0 16px; } }
+
+  /* ===== DEAL CALCULATOR ===== */
+  .deal-calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .deal-calc-col { background: var(--gray-light); border-radius: 14px; padding: 18px; }
+  .dc-title { font-size: 12.5px; font-weight: 700; color: var(--navy); margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--gray-border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+  .dc-sync-badge { background: rgba(30,190,93,0.12); color: #17994a; font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
+  .dc-inline-link { background: none; border: none; color: var(--navy); font-family: 'Heebo', sans-serif; font-size: 10.5px; font-weight: 600; text-decoration: underline; cursor: pointer; padding: 0; white-space: nowrap; }
+  .dc-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .dc-row label { font-size: 12px; color: var(--text); flex-shrink: 0; }
+  .dc-row input { width: 120px; padding: 8px 10px; border: 1.5px solid var(--gray-border); border-radius: 8px; background: var(--white); font-family: 'Heebo', sans-serif; font-size: 12.5px; text-align: left; direction: ltr; color: var(--navy); font-weight: 600; transition: border-color 0.15s; }
+  .dc-row input:focus { outline: none; border-color: var(--gold); }
+  .dc-row.readonly { background: rgba(201,168,76,0.06); border-radius: 8px; padding: 6px 10px; margin-inline: -10px; width: calc(100% + 20px); }
+  .dc-row.readonly .dc-val { font-size: 13px; font-weight: 800; color: var(--navy); }
+  .dc-row.readonly.highlight { background: rgba(201,168,76,0.14); }
+  .dc-row.readonly.highlight .dc-val { color: #a3812e; font-size: 14.5px; }
+  .deal-calc-summary { background: linear-gradient(135deg, var(--navy), #1a2f5e); border-radius: 14px; padding: 16px 20px; margin-bottom: 14px; }
+  .dcs-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; font-size: 12.5px; color: rgba(255,255,255,0.7); border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .dcs-row:last-child { border-bottom: none; }
+  .dcs-row b { color: white; font-size: 13.5px; }
+  .dcs-row.total b { color: var(--gold-light); }
+  .dcs-row.highlight { background: rgba(201,168,76,0.18); border-radius: 10px; padding: 12px 14px; margin-top: 6px; border-bottom: none; }
+  .dcs-row.highlight b { color: var(--gold); font-size: 17px; }
+  .deal-calc-rent { background: var(--gray-light); border-radius: 14px; padding: 16px 18px; }
+  .deal-calc-rent .dc-row { margin-bottom: 12px; }
+  .dcs-row.positive b { color: var(--green); }
+  .dcs-row.negative b { color: var(--red); }
+  @media (max-width: 640px) { .deal-calc-grid { grid-template-columns: 1fr; } }
+
+  /* ===== LAYOUT ===== */
+  .page-grid { display: grid; grid-template-columns: 440px 1fr; gap: 28px; align-items: start; max-width: 1560px; margin: 0 auto; padding: 24px 24px 70px; }
+  .dashboard-col { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; padding: 34px 30px; scrollbar-width: thin; }
+  .questions-col { padding: 10px 40px; }
+  @media (max-width: 1020px) {
+    .page-grid { grid-template-columns: 1fr; padding: 16px 16px 60px; }
+    .dashboard-col { position: static; max-height: none; order: 2; padding: 28px 22px; }
+    .questions-col { order: 1; padding: 8px 20px; }
+  }
+
+  /* ===== QUESTION BLOCKS ===== */
+  .q-block { padding: 26px 0; border-bottom: 1px solid var(--gray-border); }
+  .q-block:last-child { border-bottom: none; }
+  .q-block .question-text { margin-bottom: 18px; font-size: 19px; }
+  .q-index { font-size: 11px; color: var(--gray); margin-inline-start: 8px; }
+
+  .category-badge {
+    display: inline-block;
+    background: rgba(201,168,76,0.12);
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 50px;
+    margin-bottom: 12px;
+  }
+  .question-text { font-size: 22px; font-weight: 700; color: var(--navy); line-height: 1.5; }
+
+  /* CHOICE */
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .option-btn {
+    width: 100%; padding: 16px 20px;
+    border: 2px solid var(--gray-border); border-radius: 12px;
+    background: var(--white); color: var(--text);
+    font-family: 'Heebo', sans-serif; font-size: 15.5px; font-weight: 500;
+    text-align: right; cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .option-btn:hover { border-color: var(--gold); background: rgba(201,168,76,0.04); }
+  .option-btn.selected { border-color: var(--gold); background: rgba(201,168,76,0.08); color: var(--navy); font-weight: 600; }
+  .option-btn .check-circle {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid var(--gray-border); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; margin-right: auto;
+  }
+  .option-btn.selected .check-circle { background: var(--gold); border-color: var(--gold); }
+  .option-btn.selected .check-circle::after { content: '✓'; color: white; font-size: 13px; font-weight: 700; }
+  .auto-badge { background: rgba(201,168,76,0.18); color: #8a6d1f; font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
+  .link-btn { background: none; border: none; color: var(--navy); font-family: 'Heebo', sans-serif; font-size: 12.5px; font-weight: 600; text-decoration: underline; cursor: pointer; margin-top: 10px; padding: 0; }
+  .hint-note { font-size: 12px; color: var(--gray); margin-top: 10px; }
+  .goal-detail-panel { margin-top: 14px; padding: 16px; background: var(--gray-light); border-radius: 12px; border: 1px dashed var(--gray-border); }
+  .goal-detail-panel > label { display: block; font-size: 12.5px; font-weight: 600; color: var(--navy); margin-bottom: 10px; }
+  .goal-detail-result { font-size: 12.5px; color: var(--text); margin-top: 10px; background: rgba(201,168,76,0.12); border-radius: 8px; padding: 10px 12px; line-height: 1.6; }
+  .goal-detail-result:empty { display: none; }
+  .goal-detail-result b { color: var(--navy); }
+
+  /* SLIDER */
+  .slider-wrap { padding: 8px 0 4px; }
+  .slider-value-display { text-align: center; font-size: 26px; font-weight: 800; color: var(--navy); margin-bottom: 18px; line-height: 1; }
+  .slider-track { position: relative; padding: 0 4px; }
+  input[type="range"] { -webkit-appearance: none; width: 100%; height: 6px; border-radius: 50px; background: var(--gray-border); outline: none; cursor: pointer; }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--navy); border: 3px solid var(--gold); cursor: pointer;
+    box-shadow: 0 2px 8px rgba(13,27,62,0.3); transition: transform 0.15s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+  .slider-labels { display: flex; justify-content: space-between; margin-top: 10px; font-size: 12px; color: var(--gray); }
+
+  /* budget box */
+  .budget-box { margin-top: 18px; background: linear-gradient(135deg, rgba(13,27,62,0.04), rgba(201,168,76,0.06)); border: 1px solid rgba(201,168,76,0.25); border-radius: 14px; padding: 16px 20px; display: flex; gap: 16px; flex-wrap: wrap; }
+  .budget-item { flex: 1; min-width: 120px; text-align: center; }
+  .budget-item .val { font-size: 17px; font-weight: 700; color: var(--navy); }
+  .budget-item .lbl { font-size: 11px; color: var(--gray); margin-top: 2px; }
+  .budget-item.total .val { color: var(--gold); font-size: 19px; }
+  .ltv-override { margin-top: 14px; padding: 14px 16px; background: rgba(201,168,76,0.06); border: 1px dashed var(--gold); border-radius: 12px; }
+  .ltv-override label { display: block; font-size: 12px; font-weight: 600; color: var(--navy); margin-bottom: 4px; }
+
+  /* TEXT / FORM */
+  .text-input, .form-group input {
+    width: 100%; padding: 15px 16px;
+    border: 2px solid var(--gray-border); border-radius: 12px;
+    font-family: 'Heebo', sans-serif; font-size: 15px; color: var(--text);
+    outline: none; transition: border-color 0.2s; direction: rtl;
+  }
+  .text-input { min-height: 110px; resize: vertical; }
+  .text-input:focus, .form-group input:focus { border-color: var(--gold); }
+  .text-input::placeholder, .form-group input::placeholder { color: var(--gray); }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 13.5px; font-weight: 600; color: var(--navy); margin-bottom: 7px; }
+  .form-group label .hint { font-size: 11px; color: var(--gray); font-weight: 400; }
+
+  /* FINANCE CALCULATOR */
+  .finance-calc-grid { display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px; }
+  .finance-empty-hint { font-size: 13px; color: var(--gray); background: var(--gray-light); border-radius: 12px; padding: 14px 16px; text-align: center; }
+  .warning-note { font-size: 12.5px; color: #8a2e1f; background: rgba(192,57,43,0.08); border: 1px solid rgba(192,57,43,0.3); border-radius: 12px; padding: 12px 14px; line-height: 1.6; margin-bottom: 16px; }
+  .finance-result-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 6px; }
+  .finance-result-item { flex: 1 1 190px; border-radius: 14px; padding: 14px 16px; background: var(--gray-light); border-right: 3px solid var(--gray-border); }
+  .finance-result-item.bank { border-right-color: #3d5a99; }
+  .finance-result-item.cash { border-right-color: #8A8FA8; }
+  .finance-result-item.final { background: linear-gradient(135deg, var(--navy), #1a2f5e); border-right-color: var(--gold); }
+  .finance-result-item.final .fr-val { color: var(--gold); }
+  .finance-result-item.final .fr-label, .finance-result-item.final .fr-sub { color: rgba(255,255,255,0.6); }
+  .fr-label { font-size: 11px; color: var(--gray); margin-bottom: 4px; }
+  .fr-val { font-size: 17px; font-weight: 800; color: var(--navy); }
+  .fr-sub { font-size: 10.5px; color: var(--gray); margin-top: 4px; line-height: 1.5; }
+
+  /* FINANCE ROW EDITOR */
+  .finance-section { margin-bottom: 20px; }
+  .finance-section-title { font-size: 12.5px; font-weight: 700; color: var(--navy); margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; padding-bottom: 6px; border-bottom: 1px solid var(--gray-border); }
+  .finance-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+  .finance-row input { padding: 10px 12px; font-size: 13.5px; border: 2px solid var(--gray-border); border-radius: 10px; font-family: 'Heebo', sans-serif; color: var(--text); outline: none; transition: border-color 0.2s; direction: rtl; }
+  .finance-row input:focus { border-color: var(--gold); }
+  .finance-row input.row-label { flex: 1.3; }
+  .finance-row input.row-amount { flex: 1; text-align: left; direction: ltr; }
+  .finance-row .row-remove { background: none; border: none; color: var(--gray); cursor: pointer; font-size: 15px; padding: 6px 8px; flex-shrink: 0; line-height: 1; transition: color 0.2s; }
+  .finance-row .row-remove:hover { color: var(--red); }
+  .btn-add-row { display: block; background: rgba(201,168,76,0.08); border: 1.5px dashed var(--gold); border-radius: 10px; color: #8a6d1f; font-family: 'Heebo', sans-serif; font-size: 12.5px; font-weight: 600; padding: 9px 14px; cursor: pointer; width: 100%; margin-top: 2px; transition: background 0.2s; }
+  .btn-add-row:hover { background: rgba(201,168,76,0.16); }
+  .finance-totals-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; background: var(--gray-light); border-radius: 12px; padding: 12px; }
+  .ftb-item { flex: 1 1 100px; text-align: center; }
+  .ftb-l { font-size: 9.5px; color: var(--gray); margin-bottom: 3px; }
+  .ftb-v { font-size: 13.5px; font-weight: 800; color: var(--navy); }
+
+  /* RESULT/DASHBOARD HEADER */
+  .result-gauge-wrap { position: relative; width: 122px; height: 122px; margin: 0 auto 16px; }
+  .result-gauge-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .result-icon { position: absolute; inset: 0; width: 84px; height: 84px; margin: auto; background: linear-gradient(135deg, var(--navy), #1a2f5e); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; box-shadow: 0 8px 32px rgba(13,27,62,0.3); }
+  .result-gauge-pct { position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%); background: var(--gold); color: var(--navy); font-size: 11px; font-weight: 800; padding: 2px 10px; border-radius: 20px; box-shadow: 0 2px 8px rgba(201,168,76,0.4); white-space: nowrap; }
+  .result-label { font-size: 11.5px; font-weight: 600; color: var(--gold); letter-spacing: 0.5px; text-align: center; margin-bottom: 5px; }
+  .result-title { font-size: 25px; font-weight: 800; color: var(--navy); text-align: center; margin-bottom: 4px; }
+  .result-tagline { font-size: 13.5px; color: var(--gray); text-align: center; margin-bottom: 6px; }
+  .dash-meta { text-align: center; font-size: 11.5px; color: var(--gray); margin-bottom: 16px; }
+  .result-divider { width: 56px; height: 3px; background: linear-gradient(90deg, var(--gold), var(--gold-light)); border-radius: 2px; margin: 0 auto 8px; }
+
+  /* DASHBOARD SECTIONS */
+  .dash-section { margin: 28px 0; padding-top: 22px; border-top: 1px solid var(--gray-border); }
+  .dash-section:first-of-type { padding-top: 0; border-top: none; }
+  .dash-section-title { font-size: 13.5px; font-weight: 800; color: var(--navy); margin-bottom: 14px; display: flex; align-items: center; gap: 10px; letter-spacing: 0.2px; }
+  .dash-section-title .num { background: linear-gradient(135deg, var(--gold), var(--gold-light)); color: var(--navy); width: 28px; height: 28px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; flex-shrink: 0; box-shadow: 0 2px 8px rgba(201,168,76,0.3); }
+
+  /* KPI CARDS */
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .kpi-card { background: var(--gray-light); border-radius: 14px; padding: 15px 10px; text-align: center; transition: transform 0.15s; }
+  .kpi-card .ki { font-size: 15px; margin-bottom: 4px; display: block; }
+  .kpi-card .kv { font-size: 15px; font-weight: 800; color: var(--navy); }
+  .kpi-card .kl { font-size: 10px; color: var(--gray); margin-top: 3px; line-height: 1.4; }
+  .kpi-card.gold { background: linear-gradient(135deg, var(--navy), #1a2f5e); }
+  .kpi-card.gold .kv { color: var(--gold); }
+  .kpi-card.gold .kl { color: rgba(255,255,255,0.55); }
+
+  /* TAG CARDS */
+  .tag-grid { display: flex; flex-direction: column; gap: 8px; }
+  .tag-card { background: var(--gray-light); border-radius: 10px; padding: 10px 14px; border-right: 3px solid var(--gold); }
+  .tag-card .tl { font-size: 10.5px; color: var(--gray); margin-bottom: 3px; }
+  .tag-card .tv { font-size: 12.5px; font-weight: 600; color: var(--navy); line-height: 1.5; }
+  .note-card { background: rgba(13,27,62,0.04); border-radius: 10px; padding: 12px 14px; font-size: 12px; color: var(--text); line-height: 1.6; margin-top: 8px; border-right: 3px solid var(--navy); }
+
+  /* SCORE BARS */
+  .score-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding: 9px 12px; border-radius: 10px; background: var(--gray-light); }
+  .score-row.winner { background: rgba(201,168,76,0.08); border: 1px solid rgba(201,168,76,0.25); }
+  .score-name { display: flex; align-items: center; gap: 5px; min-width: 118px; font-size: 12px; font-weight: 500; color: var(--text); flex-shrink: 0; }
+  .score-row.winner .score-name { font-weight: 700; color: var(--navy); }
+  .winner-tag { background: var(--gold); color: var(--navy); font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 20px; }
+  .score-bar-wrap { flex: 1; height: 7px; background: rgba(0,0,0,0.08); border-radius: 50px; overflow: hidden; }
+  .score-bar-fill { height: 100%; border-radius: 50px; background: var(--gray-border); transition: width 1s cubic-bezier(0.4, 0, 0.2, 1); }
+  .score-row.winner .score-bar-fill { background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
+  .score-pct { min-width: 32px; text-align: left; font-size: 12px; font-weight: 700; color: var(--gray); }
+  .score-row.winner .score-pct { color: var(--gold); }
+
+  /* DONUT */
+  .donut-wrap { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; justify-content: center; }
+  .donut-legend { display: flex; flex-direction: column; gap: 7px; }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 11.5px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+  .legend-item b { color: var(--navy); }
+
+  /* TIMELINE */
+  .timeline-wrap { padding: 4px 6px 0; }
+  .timeline-track { position: relative; height: 6px; background: var(--gray-border); border-radius: 50px; margin: 32px 6px 10px; }
+  .timeline-fill { position: absolute; right: 0; top: 0; height: 100%; background: linear-gradient(90deg, var(--gold-light), var(--gold)); border-radius: 50px; }
+  .timeline-marker { position: absolute; top: 50%; transform: translate(50%,-50%); width: 18px; height: 18px; border-radius: 50%; background: var(--navy); border: 3px solid var(--gold); box-shadow: 0 2px 8px rgba(13,27,62,0.3); }
+  .timeline-marker-label { position: absolute; top: -28px; transform: translateX(50%); font-size: 10.5px; font-weight: 700; color: var(--navy); white-space: nowrap; }
+  .timeline-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--gray); }
+  .timeline-labels span.active { color: var(--gold); font-weight: 700; }
+
+  /* PROJECTION BOX */
+  .projection-box { background: linear-gradient(135deg, #0D1B3E 0%, #162247 100%); border-radius: 16px; padding: 18px 18px 14px; margin-bottom: 4px; border: 1px solid rgba(201,168,76,0.3); }
+  .proj-header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
+  .proj-icon { font-size: 22px; line-height: 1; }
+  .proj-title { font-size: 14px; font-weight: 800; color: var(--gold); margin-bottom: 2px; }
+  .proj-sub { font-size: 11px; color: rgba(255,255,255,0.5); }
+  .proj-rows { display: flex; flex-direction: column; gap: 0; margin-bottom: 12px; }
+  .proj-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.07); }
+  .proj-row:last-child { border-bottom: none; }
+  .proj-label { font-size: 12px; color: rgba(255,255,255,0.6); }
+  .proj-val { font-size: 13px; font-weight: 700; color: white; }
+  .proj-val.highlight { color: var(--gold-light); font-size: 15px; }
+  .proj-profit { background: rgba(201,168,76,0.12); border: 1px solid rgba(201,168,76,0.3); border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .proj-profit-label { font-size: 11px; color: rgba(255,255,255,0.55); }
+  .proj-profit-val { font-size: 20px; font-weight: 800; color: var(--gold); }
+  .proj-roi { background: rgba(201,168,76,0.2); color: var(--gold-light); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
+  .proj-disclaimer { font-size: 9.5px; color: rgba(255,255,255,0.25); margin-top: 10px; text-align: center; }
+
+  /* COMPARISON TABLE */
+  .compare-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .compare-table th, .compare-table td { padding: 8px 4px; text-align: center; border-bottom: 1px solid var(--gray-border); }
+  .compare-table th { color: var(--gray); font-weight: 600; font-size: 9.5px; }
+  .compare-table td:first-child, .compare-table th:first-child { text-align: right; }
+  .compare-table tr.winner-row td { background: rgba(201,168,76,0.08); font-weight: 700; color: var(--navy); }
+
+  /* PROFIT BAR CHART */
+  .bar-chart { margin-bottom: 18px; }
+  .bar-chart-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .bar-chart-label { min-width: 92px; font-size: 11.5px; color: var(--text); display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .bar-chart-track { flex: 1; height: 22px; background: var(--gray-light); border-radius: 8px; overflow: hidden; position: relative; }
+  .bar-chart-fill { height: 100%; border-radius: 8px; background: linear-gradient(90deg, #3d5a99, #5b7bc4); transition: width 1s cubic-bezier(0.4,0,0.2,1); display: flex; align-items: center; justify-content: flex-end; padding-inline-end: 8px; }
+  .bar-chart-row.winner .bar-chart-fill { background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
+  .bar-chart-fill span { font-size: 10.5px; font-weight: 800; color: white; white-space: nowrap; }
+
+  /* TYPE OVERVIEW CARDS */
+  .type-overview-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .type-card { background: var(--gray-light); border-radius: 14px; padding: 16px 18px; border: 1px solid var(--gray-border); transition: box-shadow 0.2s; }
+  .type-card.winner { background: linear-gradient(135deg, rgba(201,168,76,0.1), rgba(201,168,76,0.04)); border-color: rgba(201,168,76,0.35); box-shadow: 0 4px 16px rgba(201,168,76,0.15); }
+  .tc-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .tc-icon { font-size: 19px; }
+  .tc-name { font-weight: 700; color: var(--navy); font-size: 13.5px; flex: 1; }
+  .tc-pct { font-size: 12px; font-weight: 700; color: var(--gray); }
+  .type-card.winner .tc-pct { color: var(--gold-dark, #a3812e); }
+  .tc-bar-wrap { height: 6px; background: rgba(0,0,0,0.07); border-radius: 50px; overflow: hidden; margin-bottom: 10px; }
+  .tc-bar-fill { height: 100%; border-radius: 50px; background: var(--gray-border); transition: width 1s cubic-bezier(0.4,0,0.2,1); }
+  .type-card.winner .tc-bar-fill { background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
+  .tc-tagline { font-size: 12px; color: var(--gray); margin-bottom: 8px; }
+  .tc-fit, .tc-gap { font-size: 11.5px; line-height: 1.7; }
+  .tc-fit { color: #1ebe5d; }
+  .tc-gap { color: #c0392b; }
+
+  /* RECOMMENDATION */
+  .result-description { font-size: 12.5px; line-height: 1.75; color: var(--text); text-align: right; background: var(--gray-light); border-radius: 12px; padding: 15px 16px; margin-bottom: 14px; border-right: 4px solid var(--gold); }
+  .checks-list { display: flex; flex-direction: column; gap: 7px; }
+  .checks-list li { list-style: none; font-size: 12px; line-height: 1.6; color: var(--text); display: flex; gap: 7px; }
+  .checks-list li::before { content: '☑'; color: var(--gold); flex-shrink: 0; }
+
+  /* ACTIONS */
+  .dash-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 26px; }
+  .btn-print { padding: 14px; border: 2px solid var(--navy); border-radius: 12px; background: transparent; color: var(--navy); font-family: 'Heebo', sans-serif; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+  .btn-print:hover { background: var(--navy); color: white; }
+
+  @keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 70% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
+  .animate-pop { animation: popIn 0.5s ease forwards; }
+
+  @media (max-width: 640px) {
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .compare-table { font-size: 10px; }
+  }
+
+  @media print {
+    body { background: white; }
+    .header, .topbar, .questions-col, .no-print { display: none !important; }
+    .page-grid { display: block; padding: 0; max-width: 100%; }
+    .dashboard-col { position: static; max-height: none; overflow: visible; box-shadow: none; padding: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <img src="logo.png" alt="Upgrade" onerror="this.style.display='none'; var fb=document.querySelector('.header-fallback'); if(fb) fb.style.display='flex';" />
+  <div class="header-fallback" style="display:none;align-items:center;">UP<span>GRADE</span><span class="header-mode">כלי יועץ — פגישת אפיון</span></div>
+</div>
+
+<div class="topbar">
+  <span class="topbar-title">🎯 פרופיל משקיע</span>
+  <div class="form-group">
+    <input type="text" id="metaName" placeholder="שם המשקיע (אופציונלי, יופיע בדוח)" oninput="onNameInput(this.value)" />
+  </div>
+  <span class="completion-pill" id="completionPill">0/12 שאלות מולאו</span>
+  <button class="btn-reset-top" onclick="resetProfile()">↺ פרופיל חדש</button>
+</div>
+
+<div class="quick-guide">
+  <div class="card">
+    <div class="qg-title">🧭 מדריך מהיר — 4 סוגי ההשקעה</div>
+    <div class="qg-grid">
+      <div class="qg-card">
+        <div class="qg-head"><span>📋</span> פריסייל</div>
+        <div class="qg-text">רכישת דירה בשלבי היתר/תכנון במחיר מוזל, בהון עצמי נמוך יחסית. השלמת התשלום והמשכנתא בעוד 3–4 שנים, כשהדירה מוכנה למסירה — ואז אפשר למכור. מתאים לטווח השקעה של כ-5 שנים בהערכה.</div>
+      </div>
+      <div class="qg-card">
+        <div class="qg-head"><span>🔄</span> פליפ</div>
+        <div class="qg-text">רכישה מתחת למחיר השוק והשבחה אקטיבית (שיפוץ, תיקון רישום, הוצאת היתר, חלוקה או שינוי ייעוד ועוד). דורש הרבה התעסקות והוצאות נלוות גבוהות. טווח זמן קצר — שנה וחצי עד 3 שנים. מתאים למי שיש לו תקציב נמוך יותר אך מוכן להשקיע הרבה זמן ומאמץ.</div>
+      </div>
+      <div class="qg-card">
+        <div class="qg-head"><span>🏠</span> נדל"ן מניב</div>
+        <div class="qg-text">מציאת עסקה שבה ההכנסה משכירות גבוהה מהחזר המשכנתא. לרוב דורש הון עצמי גבוה יותר כדי לשפר את יחס ההחזר, או התמקדות באזורי פריפריה. מתחיל להיות רווחי בעיקר בטווחי זמן ארוכים.</div>
+      </div>
+      <div class="qg-card">
+        <div class="qg-head"><span>🏗️</span> פינוי בינוי</div>
+        <div class="qg-text">טומן בתוכו את פוטנציאל הרווח הגבוה ביותר: השבחה שממומנת על ידי היזם, יחד עם עליית ערך משמעותית. יש בו גם מרכיב דמוי פריסייל — קונים ישן ומקבלים חדש בשלב מוקדם. לאחר ההתחדשות, הנכס יכול גם להפוך למניב. הפוטנציאל הכי גבוה — אבל דורש הכי הרבה סבלנות.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-grid">
+  <div class="dashboard-col card" id="dashboardCol"></div>
+  <div class="questions-col card" id="questionsCol"></div>
+</div>
+
+<script src="questions.js"></script>
+<script>
+// ============================================================
+// כלי יועץ — עמוד זרימה אחד רציף, ממולא בזמן פגישת אפיון.
+// הדשבורד מתעדכן בזמן אמת על כל שינוי. משתמש באותו מנוע חישוב
+// (questions.js) כמו השאלון שמיועד למשקיעים, כדי שההמלצה תמיד
+// תישאר זהה בין שני הכלים.
+// ============================================================
+
+let answers = {};
+let investorMeta = { name: '' };
+
+function defaultFinanceRows() {
+  return {
+    income: [
+      { label: 'משכורת', amount: '' },
+      { label: 'משכורת בן/בת הזוג', amount: '' },
+      { label: 'הכנסה נוספת', amount: '' },
+    ],
+    bankExpenses: [
+      { label: 'שכר דירה / משכנתא נוכחית', amount: '' },
+      { label: 'הלוואה', amount: '' },
+      { label: 'מינוס/אשראי מתמשך בבנק', amount: '' },
+      { label: 'משכנתא נוספת', amount: '' },
+      { label: 'מזונות', amount: '' },
+    ],
+    otherExpenses: [
+      { label: 'ארנונה / מים / חשמל', amount: '' },
+      { label: 'קניות', amount: '' },
+      { label: 'ביטוחים', amount: '' },
+      { label: 'מעון/גנים/בית ספר', amount: '' },
+      { label: 'מותרות', amount: '' },
+      { label: 'בלת"מ', amount: '' },
+    ],
+  };
+}
+let financeRows = defaultFinanceRows();
+let existingProperties = [{ value: '', mortgageBalance: '' }]; // לחישוב הון כלוא בנכסים קיימים (אפשר יותר מנכס אחד)
+let goalAuto = true; // האם מטרת ההשקעה מוצעת אוטומטית מהמחשבון, או שנבחרה ידנית
+let goalDetails = { capitalTarget: '', passiveIncomeTarget: '', homeValueTarget: '' }; // פרטי מטרה (שאלה 4)
+let timeHorizonYears = ''; // מד שנים מדויק (שאלה 5)
+let manualLTVPct = null; // אחוז מימון ידני לבדיקת תרחישים; null = אוטומטי לפי המדרגה
+
+// ===== מחשבון עסקה מפורט — טבלה חופשית לשחק עם המספרים, עצמאית מהשאלון =====
+function defaultDealCalc() {
+  return {
+    price: 1000000,
+    ltvPct: 50,
+    purchaseTaxOverride: null, // null = מחושב אוטומטית (8% מהמחיר)
+    lawyerFee: 5900,
+    appraisalFee: 2800,
+    mortgageConsultingFee: 6500,
+    escortFee: 29500,
+    feesFee: 0,
+    safetyMargin: 10000,
+    rent: 3000,
+  };
+}
+let dealCalc = defaultDealCalc();
+let dealCalcAuto = true; // true = מחיר הנכס ואחוז המימון נמשכים אוטומטית מהשאלון; false = נערכים ידנית ודוחפים חזרה לשאלון
+
+// כשבמצב אוטומטי — שואבים מחיר הנכס ואחוז המימון בפועל מהתקציב המחושב בשאלון
+function getDealCalcInputs() {
+  if (dealCalcAuto) {
+    const b = calcBudgetEffective();
+    return { price: b.effectiveBudget, ltvPct: b.actualLTV, isAdditional: b.isAdditional };
+  }
+  return { price: Number(dealCalc.price) || 0, ltvPct: Math.max(0, Math.min(100, Number(dealCalc.ltvPct) || 0)), isAdditional: calcBudgetEffective().isAdditional };
+}
+
+function computeDealCalc() {
+  const d = dealCalc;
+  const { price, ltvPct, isAdditional } = getDealCalcInputs();
+  const equityPct = 100 - ltvPct;
+  const mortgageAmount = Math.round(price * ltvPct / 100);
+  const equityAgainstProperty = price - mortgageAmount;
+  const purchaseTax = d.purchaseTaxOverride !== null && d.purchaseTaxOverride !== '' ? Number(d.purchaseTaxOverride) : (isAdditional ? Math.round(price * 0.08) : 0);
+  const otherCosts = (Number(d.lawyerFee) || 0) + (Number(d.appraisalFee) || 0) + (Number(d.mortgageConsultingFee) || 0) + (Number(d.escortFee) || 0) + (Number(d.feesFee) || 0) + (Number(d.safetyMargin) || 0);
+  const totalCosts = purchaseTax + otherCosts;
+  const totalDealCost = price + totalCosts;
+  const totalEquityRequired = equityAgainstProperty + totalCosts;
+  const r = 0.05 / 12, n = 360;
+  const monthlyPayment = mortgageAmount > 0 ? Math.round(mortgageAmount * r / (1 - Math.pow(1 + r, -n))) : 0;
+  const rent = Number(d.rent) || 0;
+  const cashFlow = rent - monthlyPayment;
+  return { price, ltvPct, equityPct, mortgageAmount, equityAgainstProperty, purchaseTax, totalCosts, totalDealCost, totalEquityRequired, monthlyPayment, rent, cashFlow };
+}
+
+function renderDealCalc() {
+  const d = dealCalc;
+  const r = computeDealCalc();
+  const dealColHead = dealCalcAuto
+    ? `<div class="dc-title">פרטי העסקה <span class="dc-sync-badge">🔗 מסונכרן מהשאלון</span></div>`
+    : `<div class="dc-title">פרטי העסקה <button type="button" class="link-btn dc-inline-link" onclick="resetDealCalcAuto()">↺ חזרה לסנכרון אוטומטי</button></div>`;
+  const priceRow = dealCalcAuto
+    ? `<div class="dc-row readonly"><label>מחיר הנכס</label><div class="dc-val" id="dcPrice">${formatMoney(r.price)}</div></div>`
+    : `<div class="dc-row"><label>מחיר הנכס</label><input type="number" value="${d.price}" oninput="onDealCalcInput('price', this.value)" /></div>`;
+  const ltvRow = dealCalcAuto
+    ? `<div class="dc-row readonly"><label>אחוז המימון (%)</label><div class="dc-val" id="dcLtvPct">${r.ltvPct}%</div></div>`
+    : `<div class="dc-row"><label>אחוז המימון (%)</label><input type="number" value="${d.ltvPct}" oninput="onDealCalcInput('ltvPct', this.value)" /></div>`;
+  const editLink = dealCalcAuto
+    ? `<button type="button" class="link-btn dc-inline-link" onclick="enableDealCalcManual()">✏️ ערוך ידנית ועדכן את השאלון</button>`
+    : '';
+
+  return `
+    <div class="deal-calc-grid">
+      <div class="deal-calc-col">
+        ${dealColHead}
+        ${priceRow}
+        ${ltvRow}
+        <div class="dc-row readonly"><label>אחוז ההון</label><div class="dc-val" id="dcEquityPct">${r.equityPct}%</div></div>
+        <div class="dc-row readonly"><label>הון כנגד הנכס</label><div class="dc-val" id="dcEquityAgainst">${formatMoney(r.equityAgainstProperty)}</div></div>
+        <div class="dc-row readonly highlight"><label>סכום המשכנתא</label><div class="dc-val" id="dcMortgageAmount">${formatMoney(r.mortgageAmount)}</div></div>
+        ${editLink}
+      </div>
+      <div class="deal-calc-col">
+        <div class="dc-title">הוצאות נלוות</div>
+        <div class="dc-row"><label>מס רכישה</label><input type="number" id="dcPurchaseTaxInput" value="${d.purchaseTaxOverride !== null ? d.purchaseTaxOverride : r.purchaseTax}" oninput="onDealCalcInput('purchaseTaxOverride', this.value)" /></div>
+        <div class="dc-row"><label>עו"ד רכישה</label><input type="number" value="${d.lawyerFee}" oninput="onDealCalcInput('lawyerFee', this.value)" /></div>
+        <div class="dc-row"><label>שמאות מקדימה</label><input type="number" value="${d.appraisalFee}" oninput="onDealCalcInput('appraisalFee', this.value)" /></div>
+        <div class="dc-row"><label>ייעוץ משכנתאות</label><input type="number" value="${d.mortgageConsultingFee}" oninput="onDealCalcInput('mortgageConsultingFee', this.value)" /></div>
+        <div class="dc-row"><label>ליווי</label><input type="number" value="${d.escortFee}" oninput="onDealCalcInput('escortFee', this.value)" /></div>
+        <div class="dc-row"><label>אגרות</label><input type="number" value="${d.feesFee}" oninput="onDealCalcInput('feesFee', this.value)" /></div>
+        <div class="dc-row"><label>מרווח ביטחון</label><input type="number" value="${d.safetyMargin}" oninput="onDealCalcInput('safetyMargin', this.value)" /></div>
+      </div>
+    </div>
+    <div class="deal-calc-summary">
+      <div class="dcs-row"><span>סה"כ הוצאות נלוות</span><b id="dcTotalCosts">${formatMoney(r.totalCosts)}</b></div>
+      <div class="dcs-row total"><span>סה"כ עלות העסקה</span><b id="dcTotalDealCost">${formatMoney(r.totalDealCost)}</b></div>
+      <div class="dcs-row total"><span>סה"כ הון נדרש</span><b id="dcTotalEquity">${formatMoney(r.totalEquityRequired)}</b></div>
+      <div class="dcs-row highlight"><span>החזר משכנתא חודשי צפוי</span><b id="dcMonthlyPayment">${formatMoney(r.monthlyPayment)}</b></div>
+    </div>
+    <div class="deal-calc-rent">
+      <div class="dc-row"><label>שכירות חודשית צפויה</label><input type="number" value="${d.rent}" oninput="onDealCalcInput('rent', this.value)" /></div>
+      <div class="dcs-row ${r.cashFlow >= 0 ? 'positive' : 'negative'}"><span>תזרים חודשי (שכירות פחות החזר)</span><b id="dcCashFlow">${r.cashFlow >= 0 ? '+' : ''}${formatMoney(r.cashFlow)}</b></div>
+    </div>
+    ${!dealCalcAuto ? `<div class="hint-note">💡 מחיר הנכס ואחוז המימון עודכנו ידנית — ההון העצמי בשאלון (שאלה 2) התעדכן אוטומטית ל"סה"כ הון נדרש" שמופיע כאן.</div>` : ''}`;
+}
+
+function onDealCalcInput(field, val) {
+  dealCalc[field] = val;
+  const r = computeDealCalc();
+  const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  setText('dcEquityPct', r.equityPct + '%');
+  setText('dcEquityAgainst', formatMoney(r.equityAgainstProperty));
+  setText('dcMortgageAmount', formatMoney(r.mortgageAmount));
+  setText('dcTotalCosts', formatMoney(r.totalCosts));
+  setText('dcTotalDealCost', formatMoney(r.totalDealCost));
+  setText('dcTotalEquity', formatMoney(r.totalEquityRequired));
+  setText('dcMonthlyPayment', formatMoney(r.monthlyPayment));
+  const cfEl = document.getElementById('dcCashFlow');
+  if (cfEl) {
+    cfEl.textContent = (r.cashFlow >= 0 ? '+' : '') + formatMoney(r.cashFlow);
+    cfEl.closest('.dcs-row').className = 'dcs-row ' + (r.cashFlow >= 0 ? 'positive' : 'negative');
+  }
+  if (field !== 'purchaseTaxOverride' && dealCalc.purchaseTaxOverride === null) {
+    const taxInput = document.getElementById('dcPurchaseTaxInput');
+    if (taxInput) taxInput.value = r.purchaseTax;
+  }
+
+  // מחיר הנכס / אחוז המימון נערכים רק כשלא במצב אוטומטי — ואז דוחפים את ההון הנדרש בחזרה לשאלון (שאלה 2)
+  if (field === 'price' || field === 'ltvPct') {
+    answers[2] = r.totalEquityRequired;
+    refreshQBlock(2);
+    refreshFinanceDisplay();
+    refreshGoalDetailPanel();
+    scheduleDashboardUpdate(400);
+  }
+}
+
+function enableDealCalcManual() {
+  const inputs = getDealCalcInputs(); // עדיין במצב אוטומטי בשלב הזה
+  dealCalcAuto = false;
+  dealCalc.price = inputs.price;
+  dealCalc.ltvPct = inputs.ltvPct;
+  const holder = document.getElementById('dealCalcHolder');
+  if (holder) holder.innerHTML = renderDealCalc();
+}
+
+function resetDealCalcAuto() {
+  dealCalcAuto = true;
+  updateDashboard();
+}
+
+// ===== תקציב אפקטיבי — calcBudget() המקורי + אפשרות לדרוס את אחוז המימון ידנית =====
+// משתמש באותה מדרגת הוצאות נלוות (קבוע מתחת למיליון / אחוזים מעל מיליון) כמו calcBudget()
+function calcBudgetEffective() {
+  const b = calcBudget();
+  if (manualLTVPct === null) return b;
+  const maxLTVPct = Math.round(b.maxLTV * 100);
+  const ltv = Math.min(manualLTVPct, maxLTVPct) / 100;
+  const purchaseTaxPct = b.purchaseTaxPct;
+  const CLOSING_FIXED_FEE = 45000;
+  const CLOSING_PCT = 0.05;
+
+  function solve(useFixedFee) {
+    const feePct = useFixedFee ? purchaseTaxPct : (CLOSING_PCT + purchaseTaxPct);
+    const priceByLTV = useFixedFee
+      ? Math.round((b.capital - CLOSING_FIXED_FEE) / (1 - ltv + purchaseTaxPct))
+      : Math.round(b.capital / (1 - ltv + feePct));
+    const mortByLTV = Math.round(priceByLTV * ltv);
+    if (b.mortgageByPayment >= mortByLTV) {
+      const costs = useFixedFee ? (CLOSING_FIXED_FEE + Math.round(priceByLTV * purchaseTaxPct)) : Math.round(priceByLTV * feePct);
+      return { price: priceByLTV, mortgage: mortByLTV, costs, mortByLTV };
+    }
+    const mortgage = b.mortgageByPayment;
+    const grossBudget = b.capital + mortgage;
+    const price = useFixedFee
+      ? Math.round((grossBudget - CLOSING_FIXED_FEE) / (1 + purchaseTaxPct))
+      : Math.round(grossBudget / (1 + feePct));
+    const costs = useFixedFee ? (CLOSING_FIXED_FEE + Math.round(price * purchaseTaxPct)) : (grossBudget - price);
+    return { price, mortgage, costs, mortByLTV };
+  }
+
+  let result = solve(false);
+  const costsTier = result.price < 1000000 ? 'fixed' : 'percent';
+  if (costsTier === 'fixed') result = solve(true);
+
+  const actualMortgage = result.mortgage;
+  const propertyPrice = result.price;
+  const closingCosts = result.costs;
+  const grossBudget = b.capital + actualMortgage;
+  const actualLTV = propertyPrice > 0 ? Math.round((actualMortgage / propertyPrice) * 100) : 0;
+  const totalCostsPct = propertyPrice > 0 ? closingCosts / propertyPrice : 0;
+  return { ...b, actualMortgage, grossBudget, effectiveBudget: propertyPrice, closingCosts, actualLTV, mortgageByLTV: result.mortByLTV, totalCostsPct, costsTier };
+}
+
+const typesMeta = {
+  flip:       { name: 'עסקת פליפ',    icon: '🔄', color: '#0D1B3E' },
+  presale:    { name: 'פריסייל',       icon: '📋', color: '#3d5a99' },
+  pinuiBinui: { name: 'פינוי בינוי',   icon: '🏗️', color: '#C9A84C' },
+  maniav:     { name: 'נדל"ן מניב',    icon: '🏠', color: '#8A8FA8' },
+};
+
+// ===== SKIP LOGIC (שאלה 11 רלוונטית רק אם יש נכס אחד) =====
+function shouldSkip(idx) {
+  const q = questions[idx];
+  if (q.id === 11 && answers[1] !== 1) return true;
+  return false;
+}
+
+// ===== שאלות מקומיות לכלי היועץ (לא חלק מ-questions.js, לא משפיעות על index.html) =====
+const extraQuestions = [
+  {
+    id: 'experience',
+    afterId: 13, // מוצגת מיד אחרי שאלת הגיל
+    category: 'ניסיון והיכרות',
+    question: 'מה רמת הניסיון שלך בהשקעות נדל"ן?',
+    options: [
+      { text: 'משקיע ראשון — זו הפעם הראשונה שלי', scores: { flip: 1, presale: 3, pinuiBinui: 2, maniav: 3 } },
+      { text: 'ניסיון מוגבל — עשיתי עסקה אחת או שתיים', scores: { flip: 2, presale: 3, pinuiBinui: 2, maniav: 2 } },
+      { text: 'משקיע מנוסה — ביצעתי מספר עסקאות', scores: { flip: 3, presale: 2, pinuiBinui: 3, maniav: 2 } },
+      { text: 'משקיע מקצועי / משלב נדל"ן כעיסוק', scores: { flip: 3, presale: 1, pinuiBinui: 3, maniav: 1 } },
+    ],
+  },
+  {
+    id: 'involvement',
+    afterId: 5,
+    category: 'מעורבות בתהליך',
+    question: 'מה רמת המעורבות הרצויה בתהליך?',
+    options: [
+      { text: 'פסיבי לחלוטין — רוצה שהכל יטופל עבורי', scores: { flip: 1, presale: 3, pinuiBinui: 3, maniav: 1 } },
+      { text: 'מעורבות קלה — רוצה להיות מעודכן בלי לנהל בעצמי', scores: { flip: 1, presale: 2, pinuiBinui: 2, maniav: 3 } },
+      { text: 'מעורבות בינונית — רוצה להיות שותף פעיל להחלטות', scores: { flip: 2, presale: 2, pinuiBinui: 2, maniav: 2 } },
+      { text: 'מעורבות גבוהה — רוצה לנהל את התהליך מקרוב', scores: { flip: 3, presale: 1, pinuiBinui: 1, maniav: 1 } },
+    ],
+  },
+  {
+    id: 'learningInterest',
+    afterId: 5,
+    category: 'למידה והיכרות',
+    question: 'כמה היית רוצה ללמוד מהתהליך?',
+    options: [
+      { text: 'מעוניין להבין לעומק את כל התהליך והשיקולים' },
+      { text: 'רוצה הבנה בסיסית, לא צריך להיכנס לפרטים' },
+      { text: 'סומך על הייעוץ המקצועי, פחות ממוקד בללמוד' },
+    ],
+  },
+  {
+    id: 'cities',
+    afterId: 5,
+    type: 'cities',
+    category: 'מיקום מועדף',
+    question: 'אילו 3 ערים הכי מעניינות את המשקיע?',
+  },
+  {
+    id: 'urgency',
+    afterId: 5, // מוצגת בסוף הזרימה הפעילה (שאלות 6–12 הוסרו זמנית)
+    category: 'תהליך קבלת החלטה',
+    question: 'כמה זמן אתה צריך לפני שתקבל החלטה?',
+    options: [
+      { text: 'מוכן להתחיל מיידית — מחפש עסקה עכשיו' },
+      { text: 'בטווח של חודש–חודשיים' },
+      { text: 'בוחן אפשרויות לטווח ארוך יותר' },
+      { text: 'עדיין בשלבי מחקר ראשוניים' },
+    ],
+  },
+];
+
+// ===== SCORING (זהה ללוגיקה בשאלון המשקיעים, בתוספת השאלות המקומיות) =====
+function calcResult() {
+  const totals = { flip: 0, presale: 0, pinuiBinui: 0, maniav: 0 };
+  questions.forEach(q => {
+    if (q.type === 'choice' && answers[q.id] !== undefined) {
+      const s = q.options[answers[q.id]].scores;
+      Object.keys(totals).forEach(k => totals[k] += s[k]);
+    }
+    if (q.type === 'slider' && answers[q.id] !== undefined) {
+      const s = q.scores(answers[q.id]);
+      Object.keys(totals).forEach(k => totals[k] += s[k]);
+    }
+  });
+  extraQuestions.forEach(eq => {
+    if (!eq.options || answers[eq.id] === undefined) return;
+    const s = eq.options[answers[eq.id]].scores;
+    if (s) Object.keys(totals).forEach(k => totals[k] += s[k]);
+  });
+
+  const wantsCashFlow = answers[4] === 1 || answers[6] === 0;
+  if (!wantsCashFlow) totals.maniav = 0;
+
+  // אילוצי תקציב מינימלי לפי סוג עסקה — מתחת לסף, העסקה לא ריאלית ולכן פסולה
+  const budgetNow = calcBudgetEffective().effectiveBudget;
+  const minBudget = { flip: 600000, maniav: 600000, pinuiBinui: 700000, presale: 1300000 };
+  Object.keys(minBudget).forEach(k => { if (budgetNow < minBudget[k]) totals[k] = 0; });
+
+  const key = Object.keys(totals).reduce((a, b) => totals[a] > totals[b] ? a : b);
+  const maxScore = Math.max(...Object.values(totals));
+  const percentages = {};
+  Object.keys(totals).forEach(k => { percentages[k] = maxScore > 0 ? Math.round((totals[k] / maxScore) * 100) : 0; });
+
+  return { key, totals, percentages };
+}
+
+// מחזיר עבור סוג השקעה נתון אילו קטגוריות שאלות תומכות בו (ניקוד גבוה) ואילו פוגעות בו (ניקוד נמוך)
+function getTypeFitReasons(typeKey) {
+  const strengths = [];
+  const gaps = [];
+  questions.forEach(q => {
+    if (answers[q.id] === undefined) return;
+    let s;
+    if (q.type === 'choice') s = q.options[answers[q.id]].scores;
+    else if (q.type === 'slider') s = q.scores(answers[q.id]);
+    if (!s || s[typeKey] === undefined) return;
+    if (s[typeKey] >= 3) strengths.push(q.category);
+    else if (s[typeKey] <= 1) gaps.push(q.category);
+  });
+  extraQuestions.forEach(eq => {
+    if (!eq.options || answers[eq.id] === undefined) return;
+    const s = eq.options[answers[eq.id]].scores;
+    if (!s || s[typeKey] === undefined) return;
+    if (s[typeKey] >= 3) strengths.push(eq.category);
+    else if (s[typeKey] <= 1) gaps.push(eq.category);
+  });
+  return { strengths: [...new Set(strengths)], gaps: [...new Set(gaps)] };
+}
+
+// ===== FINANCE CALCULATOR (שאלה 3 — יכולת מימון) =====
+function sumRows(rows) { return rows.reduce((s, r) => s + (Number(r.amount) || 0), 0); }
+
+function computeFinance() {
+  const income = sumRows(financeRows.income);
+  const bankDebt = sumRows(financeRows.bankExpenses);
+  const otherExpenses = sumRows(financeRows.otherExpenses);
+  const totalExpenses = bankDebt + otherExpenses;
+  const monthlyFlow = income - totalExpenses;
+  const annualSavings = monthlyFlow * 12;
+  const bankRecognizedIncome = Math.max(income - bankDebt, 0);
+  const approvedCapacity = Math.round(bankRecognizedIncome * 0.4); // עד 40% מההכנסה הפנויה המוכרת לבנק
+  const realSurplus = Math.max(monthlyFlow, 0);
+  return { income, bankDebt, otherExpenses, totalExpenses, monthlyFlow, annualSavings, approvedCapacity, realSurplus };
+}
+
+function renderFinanceSection(sectionKey, title) {
+  const rows = financeRows[sectionKey];
+  const rowsHtml = rows.map((r, i) => `
+    <div class="finance-row">
+      <input type="text" class="row-label" placeholder="שם השורה" value="${r.label}" oninput="onRowLabelInput('${sectionKey}', ${i}, this.value)" />
+      <input type="number" inputmode="numeric" class="row-amount" placeholder="0" value="${r.amount}" oninput="onRowAmountInput('${sectionKey}', ${i}, this.value)" />
+      <button type="button" class="row-remove" onclick="removeRow('${sectionKey}', ${i})" title="הסר שורה">✕</button>
+    </div>`).join('');
+  return `
+    <div class="finance-section">
+      <div class="finance-section-title"><span>${title}</span><span data-section-total="${sectionKey}">${formatMoney(sumRows(rows))}</span></div>
+      ${rowsHtml}
+      <button type="button" class="btn-add-row" onclick="addRow('${sectionKey}')">+ הוסף שורה</button>
+    </div>`;
+}
+
+function renderFinanceRowsArea() {
+  return `
+    ${renderFinanceSection('income', '💰 הכנסות')}
+    ${renderFinanceSection('bankExpenses', '🏦 הוצאות/התחייבויות המוכרות לבנק')}
+    ${renderFinanceSection('otherExpenses', '🧾 הוצאות שוטפות (לא מוכרות כהתחייבות בבנק)')}
+  `;
+}
+
+function renderFinanceCalcResult() {
+  const f = computeFinance();
+  if (f.income === 0) {
+    return `<div class="finance-empty-hint">מלא הכנסות והוצאות למעלה כדי לחשב את יכולת ההחזר</div>`;
+  }
+  return `
+    <div class="finance-totals-bar">
+      <div class="ftb-item"><div class="ftb-l">סה"כ הכנסות</div><div class="ftb-v">${formatMoney(f.income)}</div></div>
+      <div class="ftb-item"><div class="ftb-l">סה"כ הוצאות</div><div class="ftb-v">${formatMoney(f.totalExpenses)}</div></div>
+      <div class="ftb-item"><div class="ftb-l">תזרים חודשי</div><div class="ftb-v" style="color:${f.monthlyFlow >= 0 ? 'var(--green)' : 'var(--red)'}">${f.monthlyFlow >= 0 ? '+' : ''}${formatMoney(f.monthlyFlow)}</div></div>
+      <div class="ftb-item"><div class="ftb-l">חיסכון שנתי</div><div class="ftb-v">${formatMoney(f.annualSavings)}</div></div>
+    </div>
+    <div class="finance-result-grid">
+      <div class="finance-result-item final">
+        <div class="fr-label">יכולת החזר לחישוב התקציב (לפי הבנק)</div>
+        <div class="fr-val">${formatMoney(f.approvedCapacity)}/חודש</div>
+        <div class="fr-sub">עד 40% מההכנסה הפנויה, בניכוי הלוואות/התחייבויות המוכרות לבנק</div>
+      </div>
+      <div class="finance-result-item cash">
+        <div class="fr-label">יתרה תזרימית בפועל (בכיס)</div>
+        <div class="fr-val">${formatMoney(f.realSurplus)}/חודש</div>
+        <div class="fr-sub">אחרי כל ההוצאות — כולל אלה שהבנק לא מכיר כהתחייבות</div>
+      </div>
+    </div>
+    ${f.approvedCapacity > f.realSurplus ? `<div class="warning-note">⚠️ שימו לב: ההחזר החודשי שהבנק מאשר (${formatMoney(f.approvedCapacity)}) גבוה מהיתרה הפנויה בתזרים השוטף (${formatMoney(f.realSurplus)}). חשוב לוודא שהכנסת השכירות מהנכס תכסה את רוב ההפרש — כדי לא להגיע למצב חונק כלכלית.</div>` : ''}
+    ${renderBudgetBox(calcBudgetEffective(), 'q3')}`;
+}
+
+function refreshFinanceDisplay() {
+  const el = document.getElementById('financeCalcResult');
+  if (el) el.innerHTML = renderFinanceCalcResult();
+}
+
+function refreshQ2BudgetBox() {
+  const holder2 = document.getElementById('budgetBoxHolder_q2');
+  if (holder2) holder2.innerHTML = renderBudgetBox(calcBudgetEffective(), 'q2');
+}
+
+function onRowLabelInput(section, idx, val) {
+  financeRows[section][idx].label = val;
+}
+
+function onRowAmountInput(section, idx, val) {
+  financeRows[section][idx].amount = val;
+  const totalEl = document.querySelector(`#financeRowsArea [data-section-total="${section}"]`);
+  if (totalEl) totalEl.textContent = formatMoney(sumRows(financeRows[section]));
+  const f = computeFinance();
+  answers[3] = f.approvedCapacity;
+  refreshFinanceDisplay();
+  updateGoalSuggestion();
+  refreshGoalDetailPanel();
+  refreshQ2BudgetBox();
+  scheduleDashboardUpdate(120);
+}
+
+function addRow(section) {
+  financeRows[section].push({ label: '', amount: '' });
+  const el = document.getElementById('financeRowsArea');
+  if (el) el.innerHTML = renderFinanceRowsArea();
+}
+
+function removeRow(section, idx) {
+  financeRows[section].splice(idx, 1);
+  const el = document.getElementById('financeRowsArea');
+  if (el) el.innerHTML = renderFinanceRowsArea();
+  const f = computeFinance();
+  answers[3] = f.approvedCapacity;
+  refreshFinanceDisplay();
+  updateGoalSuggestion();
+  refreshGoalDetailPanel();
+  refreshQ2BudgetBox();
+  scheduleDashboardUpdate(0);
+}
+
+// ===== TRAPPED EQUITY (הון כלוא בנכס קיים — רלוונטי אם יש כבר נכס בבעלות) =====
+function computeTrappedEquity() {
+  let totalValue = 0, currentEquity = 0, maxLoanAgainstProperty = 0, trappedCash = 0;
+  existingProperties.forEach(p => {
+    const value = Number(p.value) || 0;
+    const mortgageBalance = Number(p.mortgageBalance) || 0;
+    const propMaxLoan = Math.round(value * 0.50); // עד 50% מימון על נכס נוסף/קיים
+    totalValue += value;
+    currentEquity += Math.max(value - mortgageBalance, 0);
+    maxLoanAgainstProperty += propMaxLoan;
+    trappedCash += Math.max(propMaxLoan - mortgageBalance, 0);
+  });
+  return { value: totalValue, currentEquity, maxLoanAgainstProperty, trappedCash };
+}
+
+function renderExistingPropertyBlock() {
+  const hidden = (answers[1] === undefined || answers[1] === 0) ? 'display:none' : '';
+  const multi = answers[1] === 2; // "שניים ומעלה" — רק אז אפשר להוסיף עוד נכסים
+  const rowsHtml = existingProperties.map((p, i) => `
+    <div class="finance-calc-grid" ${i > 0 ? 'style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--gray-border)"' : ''}>
+      ${existingProperties.length > 1 ? `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <span style="font-size:11.5px;font-weight:700;color:var(--navy)">נכס ${i + 1}</span>
+          <button type="button" class="row-remove" onclick="removeExistingProperty(${i})" title="הסר נכס">✕</button>
+        </div>` : ''}
+      <div class="form-group">
+        <label>שווי הנכס הקיים (הערכה)</label>
+        <input type="number" inputmode="numeric" placeholder="לדוגמה: 1800000" value="${p.value}" oninput="onExistingPropertyInput(${i}, 'value', this.value)" />
+      </div>
+      <div class="form-group">
+        <label>יתרת משכנתא על הנכס הקיים</label>
+        <input type="number" inputmode="numeric" placeholder="0" value="${p.mortgageBalance}" oninput="onExistingPropertyInput(${i}, 'mortgageBalance', this.value)" />
+      </div>
+    </div>`).join('');
+  return `
+    <div class="q-block" id="qblock-existingProperty" style="${hidden}">
+      <div class="category-badge">מצב נכסים — המשך</div>
+      <div class="question-text">פרטי ${existingProperties.length > 1 ? 'הנכסים הקיימים' : 'הנכס הקיים'} — לחישוב הון כלוא לניצול</div>
+      <div id="existingPropertiesRows">${rowsHtml}</div>
+      ${multi ? `<button type="button" class="btn-add-row" onclick="addExistingProperty()" style="margin-top:14px">+ הוסף נכס נוסף</button>` : ''}
+      <div id="existingPropertyResult">${renderExistingPropertyResult()}</div>
+    </div>`;
+}
+
+function renderExistingPropertyResult() {
+  const t = computeTrappedEquity();
+  if (t.value === 0) {
+    return `<div class="finance-empty-hint">הזן את שווי הנכס${existingProperties.length > 1 ? 'ים' : ''} הקיים${existingProperties.length > 1 ? 'ים' : ''} כדי לחשב הון כלוא לניצול</div>`;
+  }
+  return `
+    <div class="finance-result-grid">
+      <div class="finance-result-item"><div class="fr-label">הון עצמי ${existingProperties.length > 1 ? 'בנכסים הקיימים (סה"כ)' : 'בנכס הקיים'}</div><div class="fr-val">${formatMoney(t.currentEquity)}</div><div class="fr-sub">שווי פחות יתרת משכנתא</div></div>
+      <div class="finance-result-item bank"><div class="fr-label">מימון מקסימלי אפשרי (עד 50%)</div><div class="fr-val">${formatMoney(t.maxLoanAgainstProperty)}</div><div class="fr-sub">לפי מדיניות מימון מקובלת לנכס נוסף</div></div>
+      <div class="finance-result-item final"><div class="fr-label">💰 כסף כלוא לניצול (סה"כ)</div><div class="fr-val">${formatMoney(t.trappedCash)}</div><div class="fr-sub">ניתן למחזור/למשכן ולהוסיף להון הפנוי להשקעה</div></div>
+    </div>
+    ${t.trappedCash > 0 ? `<button type="button" class="link-btn" onclick="applyTrappedCash()">➕ הוסף ${formatMoney(t.trappedCash)} להון העצמי הזמין להשקעה</button>` : ''}`;
+}
+
+function onExistingPropertyInput(idx, field, val) {
+  existingProperties[idx][field] = val;
+  const el = document.getElementById('existingPropertyResult');
+  if (el) el.innerHTML = renderExistingPropertyResult();
+}
+
+function addExistingProperty() {
+  existingProperties.push({ value: '', mortgageBalance: '' });
+  refreshExistingPropertyBlock();
+}
+
+function removeExistingProperty(idx) {
+  existingProperties.splice(idx, 1);
+  if (existingProperties.length === 0) existingProperties.push({ value: '', mortgageBalance: '' });
+  refreshExistingPropertyBlock();
+}
+
+function refreshExistingPropertyBlock() {
+  const el = document.getElementById('qblock-existingProperty');
+  if (el) el.outerHTML = renderExistingPropertyBlock();
+}
+
+function applyTrappedCash() {
+  const t = computeTrappedEquity();
+  if (t.trappedCash <= 0) return;
+  const q2 = questions.find(q => q.id === 2);
+  const current = answers[2] !== undefined ? answers[2] : q2.defaultValue;
+  answers[2] = Math.min(current + t.trappedCash, q2.max);
+  refreshQBlock(2);
+  refreshFinanceDisplay();
+  updateDashboard();
+}
+
+// ===== GOAL AUTO-SUGGESTION (שאלה 4 — מטרת ההשקעה) =====
+function suggestedGoalIndex() {
+  const f = computeFinance();
+  if (f.income === 0) return null;
+  const ratio = f.realSurplus / f.income;
+  if (ratio < 0.12) return 1; // הכנסה פסיבית חודשית
+  if (ratio < 0.35) return 0; // הגדלת ההון העצמי
+  return 3; // ביטחון פיננסי לטווח ארוך
+}
+
+function updateGoalSuggestion() {
+  if (!goalAuto) return;
+  const sug = suggestedGoalIndex();
+  if (sug === null) return;
+  answers[4] = sug;
+  refreshQBlock(4);
+}
+
+function resetGoalAuto() {
+  goalAuto = true;
+  updateGoalSuggestion();
+  updateDashboard();
+}
+
+// ===== GOAL DETAIL PANELS (שאלה 4 — פרטים לפי סוג המטרה) =====
+function renderGoalDetailPanel() {
+  const g = answers[4];
+  if (g === 0) {
+    const target = Number(goalDetails.capitalTarget) || 0;
+    return `
+      <div class="goal-detail-panel">
+        <label>לאיזה סכום תוספת הון אתה שואף?</label>
+        <div class="slider-wrap">
+          <div class="slider-value-display" id="goalDetailDisplay">${formatMoney(target)}</div>
+          <div class="slider-track">
+            <input type="range" min="0" max="3000000" step="50000" value="${target}" oninput="onGoalDetailInput('capitalTarget', this.value)" />
+          </div>
+        </div>
+        <div class="goal-detail-result" id="goalDetailResult">${goalDetailCapitalText(target)}</div>
+      </div>`;
+  }
+  if (g === 1) {
+    const target = Number(goalDetails.passiveIncomeTarget) || 0;
+    return `
+      <div class="goal-detail-panel">
+        <label>לאיזה תזרים חודשי נטו (אחרי החזר המשכנתא) אתה שואף?</label>
+        <div class="slider-wrap">
+          <div class="slider-value-display" id="goalDetailDisplay">${formatMoney(target)}/חודש</div>
+          <div class="slider-track">
+            <input type="range" min="0" max="20000" step="100" value="${target}" oninput="onGoalDetailInput('passiveIncomeTarget', this.value)" />
+          </div>
+        </div>
+        <div class="goal-detail-result" id="goalDetailResult">${goalDetailIncomeText(target)}</div>
+      </div>`;
+  }
+  if (g === 2) {
+    const target = Number(goalDetails.homeValueTarget) || 0;
+    return `
+      <div class="goal-detail-panel">
+        <label>מה השווי הממוצע של נכס המגורים שאליו שואפים?</label>
+        <div class="form-group" style="margin-top:8px; margin-bottom:0">
+          <input type="number" inputmode="numeric" placeholder="לדוגמה: 2200000" value="${goalDetails.homeValueTarget}" oninput="onGoalDetailInput('homeValueTarget', this.value)" />
+        </div>
+        <div class="goal-detail-result" id="goalDetailResult">${goalDetailHomeText(target)}</div>
+      </div>`;
+  }
+  return '';
+}
+
+function goalDetailCapitalText(target) {
+  if (!target) return '';
+  const capital = calcBudget().capital;
+  const pct = capital > 0 ? Math.round((target / capital) * 100) : 0;
+  return `זה <b>${pct}%</b> מההון העצמי שלך (${formatMoney(capital)})`;
+}
+function goalDetailIncomeText(target) {
+  if (!target) return '';
+  const b = calcBudgetEffective();
+  const propertyPrice = b.effectiveBudget;
+  const grossMonthlyNeeded = target + b.monthly; // תזרים נטו רצוי + החזר המשכנתא = שכירות גולמית נדרשת
+  const yieldPct = propertyPrice > 0 ? ((grossMonthlyNeeded * 12 / propertyPrice) * 100).toFixed(1) : 0;
+  return `כדי לקבל תזרים נטו של ${formatMoney(target)}/חודש (אחרי החזר משכנתא של ${formatMoney(b.monthly)}/חודש), נדרשת שכירות גולמית של <b>${formatMoney(grossMonthlyNeeded)}/חודש</b> — תשואה שנתית גולמית של <b>${yieldPct}%</b> על מחיר הנכס`;
+}
+function goalDetailHomeText(target) {
+  if (!target) return '';
+  const minEquity = Math.round(target * 0.30);
+  return `הון עצמי מינימלי נדרש (30% משווי הנכס): <b>${formatMoney(minEquity)}</b>`;
+}
+
+function onGoalDetailInput(field, val) {
+  goalDetails[field] = val;
+  const disp = document.getElementById('goalDetailDisplay');
+  const resultEl = document.getElementById('goalDetailResult');
+  const target = Number(val) || 0;
+  if (field === 'capitalTarget') {
+    if (disp) disp.textContent = formatMoney(target);
+    if (resultEl) resultEl.innerHTML = goalDetailCapitalText(target);
+    refreshTimeHorizonIfNeeded();
+  } else if (field === 'passiveIncomeTarget') {
+    if (disp) disp.textContent = formatMoney(target) + '/חודש';
+    if (resultEl) resultEl.innerHTML = goalDetailIncomeText(target);
+  } else if (field === 'homeValueTarget') {
+    if (resultEl) resultEl.innerHTML = goalDetailHomeText(target);
+    refreshTimeHorizonIfNeeded();
+  }
+}
+
+function refreshGoalDetailPanel() {
+  const g = answers[4];
+  if (g === 0) onGoalDetailInput('capitalTarget', goalDetails.capitalTarget);
+  else if (g === 1) onGoalDetailInput('passiveIncomeTarget', goalDetails.passiveIncomeTarget);
+  else if (g === 2) onGoalDetailInput('homeValueTarget', goalDetails.homeValueTarget);
+}
+
+// ===== TIME HORIZON SLIDER (שאלה 5 — טווח זמן, מד שנים בלבד + גיל עתידי) =====
+const timeLabels = ['עד שנתיים', '2–4 שנים', '5–8 שנים', 'גמיש / ארוך טווח'];
+function yearsToBucket(years) {
+  if (years <= 2) return 0;
+  if (years <= 4) return 1;
+  if (years <= 8) return 2;
+  return 3;
+}
+
+function renderTimeHorizonSlider() {
+  const years = timeHorizonYears || 5;
+  return `
+    <div class="slider-wrap">
+      <div class="slider-value-display" id="timeHorizonYearsText">בעוד ${years} שנים</div>
+      <div class="slider-track">
+        <input type="range" min="1" max="15" step="1" value="${years}" oninput="onTimeHorizonInput(this.value)" />
+      </div>
+      <div class="slider-labels"><span>שנה 1</span><span>15+ שנים</span></div>
+    </div>
+    <div class="goal-detail-result" id="timeHorizonMeta">${timeHorizonMetaText(years)}</div>
+    <div class="goal-detail-result" id="timeHorizonResult">${timeHorizonYears ? buildYearsGaugeResultText(Number(timeHorizonYears)) : ''}</div>`;
+}
+
+function timeHorizonMetaText(years) {
+  const bucket = yearsToBucket(years);
+  let txt = `קטגוריה: <b>${timeLabels[bucket]}</b>`;
+  if (answers[13] !== undefined) {
+    txt += ` · בעוד ${years} שנים המשקיע יהיה בגיל <b>${answers[13] + Number(years)}</b>`;
+  } else {
+    txt += ` · <span style="color:var(--gray)">מלאו את גיל המשקיע (שאלה קודמת) כדי לראות את הגיל העתידי</span>`;
+  }
+  return txt;
+}
+
+function getTimeHorizonProfitSource() {
+  const res = calcResult();
+  if (answers[4] === 0) {
+    const t = Number(goalDetails.capitalTarget) || 0;
+    if (t > 0) return { profit: t, label: 'היעד שהוגדר: הגדלת ההון' };
+  }
+  if (answers[4] === 2) {
+    const homeVal = Number(goalDetails.homeValueTarget) || 0;
+    if (homeVal > 0) {
+      const minEquity = Math.round(homeVal * 0.30);
+      return { profit: minEquity, label: 'ההון העצמי הדרוש לדירת המגורים' };
+    }
+  }
+  return { profit: calcProjection(res.key).profit, label: `הרווח הצפוי מ${investmentTypes[res.key].name}` };
+}
+
+function buildYearsGaugeResultText(years) {
+  if (!hasEnoughDataForRecommendation()) {
+    return `<span style="color:var(--gray)">ממתין לעוד תשובות כדי לחשב רווח שנתי ממוצע</span>`;
+  }
+  const capital = calcBudgetEffective().capital;
+  const { profit, label } = getTimeHorizonProfitSource();
+  const avgAnnual = Math.round(profit / years);
+  const avgAnnualPct = capital > 0 ? (avgAnnual / capital * 100).toFixed(1) : 0;
+  return `
+    <div style="margin-bottom:8px">${label}: <b>${formatMoney(profit)}</b>, תוך ${years} שנים</div>
+    <div>כדי להגיע לזה, המשקיע צריך "להרוויח" בממוצע <b>${formatMoney(avgAnnual)} בשנה</b> — זה כ-<b>${avgAnnualPct}%</b> מההון העצמי שלו (${formatMoney(capital)}) בכל שנה</div>`;
+}
+
+function onTimeHorizonInput(val) {
+  timeHorizonYears = val;
+  answers[5] = yearsToBucket(Number(val));
+  const yearsText = document.getElementById('timeHorizonYearsText');
+  const metaEl = document.getElementById('timeHorizonMeta');
+  const resultEl = document.getElementById('timeHorizonResult');
+  if (yearsText) yearsText.textContent = `בעוד ${val} שנים`;
+  if (metaEl) metaEl.innerHTML = timeHorizonMetaText(Number(val));
+  if (resultEl) resultEl.innerHTML = buildYearsGaugeResultText(Number(val));
+  scheduleDashboardUpdate(80);
+}
+
+function refreshTimeHorizonIfNeeded() {
+  if (!timeHorizonYears) return;
+  const metaEl = document.getElementById('timeHorizonMeta');
+  const resultEl = document.getElementById('timeHorizonResult');
+  if (metaEl) metaEl.innerHTML = timeHorizonMetaText(Number(timeHorizonYears));
+  if (resultEl) resultEl.innerHTML = buildYearsGaugeResultText(Number(timeHorizonYears));
+}
+
+// ===== HELPERS =====
+const goalOptionLabelOverrides = { 2: 'להגיע להון של דירת מגורים' }; // דריסת טקסט מקומית לשאלה 4, בלי לגעת ב-questions.js
+function goalOptionText(idx) {
+  if (goalOptionLabelOverrides[idx] !== undefined) return goalOptionLabelOverrides[idx];
+  return questions.find(q => q.id === 4).options[idx].text;
+}
+
+function extraAnswerText(eqId) {
+  const eq = extraQuestions.find(e => e.id === eqId);
+  if (!eq) return '—';
+  if (eq.type === 'cities') return citiesAnswerText();
+  const val = answers[eqId];
+  if (val === undefined) return '—';
+  return eq.options[val].text;
+}
+
+function citiesAnswerText() {
+  const vals = (answers['cities'] || []).filter(v => v && v.trim());
+  return vals.length ? vals.join(', ') : '—';
+}
+
+function isExtraAnswered(eq) {
+  if (eq.type === 'cities') return Array.isArray(answers[eq.id]) && answers[eq.id].some(v => v && v.trim());
+  return answers[eq.id] !== undefined;
+}
+
+function renderExtraQuestionBlock(eq) {
+  if (eq.type === 'cities') {
+    const vals = answers[eq.id] || ['', '', ''];
+    return `
+      <div class="q-block" id="qblock-${eq.id}">
+        <div class="category-badge">${eq.category}</div>
+        <div class="question-text">${eq.question}</div>
+        <div class="finance-calc-grid">
+          ${[0, 1, 2].map(i => `
+            <div class="form-group">
+              <label>עיר ${i + 1}</label>
+              <input type="text" placeholder="לדוגמה: תל אביב" value="${vals[i] || ''}" oninput="onCityInput(${i}, this.value)" />
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }
+  return `
+    <div class="q-block" id="qblock-${eq.id}">
+      <div class="category-badge">${eq.category}</div>
+      <div class="question-text">${eq.question}</div>
+      <div class="options">
+        ${eq.options.map((opt, i) => `
+          <button class="option-btn ${answers[eq.id] === i ? 'selected' : ''}" onclick="selectExtraChoice('${eq.id}', ${i})">
+            ${opt.text}
+            <div class="check-circle"></div>
+          </button>`).join('')}
+      </div>
+    </div>`;
+}
+
+function selectExtraChoice(eqId, idx) {
+  answers[eqId] = idx;
+  refreshExtraQBlock(eqId);
+  updateDashboard();
+}
+
+function onCityInput(idx, val) {
+  if (!Array.isArray(answers['cities'])) answers['cities'] = ['', '', ''];
+  answers['cities'][idx] = val;
+  scheduleDashboardUpdate(300);
+}
+
+function refreshExtraQBlock(eqId) {
+  const eq = extraQuestions.find(e => e.id === eqId);
+  const el = document.getElementById('qblock-' + eqId);
+  if (eq && el) el.outerHTML = renderExtraQuestionBlock(eq);
+}
+
+function answerText(qId) {
+  const q = questions.find(x => x.id === qId);
+  if (!q) return '—';
+  const val = answers[qId];
+  if (val === undefined || val === '') return '—';
+  if (qId === 4) return goalOptionText(val);
+  if (q.type === 'choice') return q.options[val].text;
+  if (q.type === 'slider') return q.format(val);
+  return val;
+}
+
+function renderDonut(segments) {
+  const total = segments.reduce((s, x) => s + x.value, 0) || 1;
+  const r = 50, cx = 62, cy = 62, circ = 2 * Math.PI * r;
+  let offset = 0;
+  const arcs = segments.map(seg => {
+    const dash = (seg.value / total) * circ;
+    const circle = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${seg.color}" stroke-width="16" stroke-dasharray="${dash} ${circ - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" />`;
+    offset += dash;
+    return circle;
+  }).join('');
+  return `<svg width="124" height="124" viewBox="0 0 124 124">
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#F4F5F8" stroke-width="16" />
+      ${arcs}
+    </svg>`;
+}
+
+function renderRadialGauge(pct) {
+  const size = 122, strokeWidth = 8, r = (size - strokeWidth) / 2, c = size / 2;
+  const circ = 2 * Math.PI * r;
+  const offset = circ * (1 - Math.max(Math.min(pct, 100), 0) / 100);
+  return `<svg viewBox="0 0 ${size} ${size}">
+    <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#E2E4EC" stroke-width="${strokeWidth}" />
+    <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#C9A84C" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" style="transition: stroke-dashoffset 1s cubic-bezier(0.4,0,0.2,1)" />
+  </svg>`;
+}
+
+function renderProfitBarChart(winnerKey) {
+  const projs = Object.keys(typesMeta).map(k => ({ key: k, proj: calcProjection(k) }));
+  const maxProfit = Math.max(...projs.map(p => p.proj.profit), 1);
+  const rows = projs.map(p => {
+    const widthPct = Math.max(Math.round((p.proj.profit / maxProfit) * 100), 6);
+    return `
+      <div class="bar-chart-row ${p.key === winnerKey ? 'winner' : ''}">
+        <div class="bar-chart-label"><span>${typesMeta[p.key].icon}</span><span>${typesMeta[p.key].name}</span></div>
+        <div class="bar-chart-track"><div class="bar-chart-fill" data-target="${widthPct}" style="width:0%"><span>${formatMoney(p.proj.profit)}</span></div></div>
+      </div>`;
+  }).join('');
+  return `<div class="bar-chart">${rows}</div>`;
+}
+
+function renderBudgetBox(b, instanceId) {
+  const id = instanceId || 'default';
+  const costsLabel = b.costsTier === 'fixed'
+    ? (b.isAdditional ? `הוצאות נלוות קבועות (45,000 ₪) + מס רכישה (8%)` : `הוצאות נלוות קבועות (45,000 ₪)`)
+    : (b.isAdditional ? `הוצאות נלוות + מס רכישה (${Math.round(b.totalCostsPct * 100)}%)` : `הוצאות נלוות (${Math.round(b.closingCostsPct * 100)}%)`);
+  const bindingFactor = b.mortgageByPayment <= b.mortgageByLTV ? 'מוגבל לפי יכולת ההחזר החודשית' : 'מוגבל לפי אחוז המימון';
+  const maxLTVPct = Math.round(b.maxLTV * 100);
+  const sliderVal = manualLTVPct !== null ? Math.min(manualLTVPct, maxLTVPct) : maxLTVPct;
+  const defaultWarning = answers[3] === undefined
+    ? `<div class="hint-note">⚠️ מבוסס על הנחת ברירת מחדל של ${formatMoney(5000)}/חודש ליכולת החזר — מלא את מחשבון יכולת ההחזר (בהמשך) לחישוב מדויק</div>`
+    : '';
+  return `
+    ${defaultWarning}
+    <div class="budget-box" id="budgetBoxNums_${id}">
+      <div class="budget-item">
+        <div class="val" id="bbMortgage_${id}">${formatMoney(b.actualMortgage)}</div>
+        <div class="lbl">משכנתא | <span id="bbLtv_${id}">${b.actualLTV}</span>% מימון בפועל<br/><small id="bbBinding_${id}" style="font-size:9.5px;color:var(--gray)">${bindingFactor}</small></div>
+      </div>
+      <div class="budget-item"><div class="val" style="color:#e05a5a" id="bbCosts_${id}">${formatMoney(b.closingCosts)}</div><div class="lbl">${costsLabel}</div></div>
+      <div class="budget-item total"><div class="val" id="bbEffective_${id}">${formatMoney(b.effectiveBudget)}</div><div class="lbl">תקציב יעיל לרכישה</div></div>
+    </div>
+    <div class="ltv-override">
+      <label>אחוז מימון בפועל לבדיקת תרחיש (מקסימום מותר: ${maxLTVPct}%)</label>
+      <div class="slider-wrap" style="padding:6px 0 0">
+        <div class="slider-value-display" style="font-size:18px;margin-bottom:8px" id="ltvValDisp_${id}">${sliderVal}%</div>
+        <div class="slider-track">
+          <input type="range" min="0" max="${maxLTVPct}" step="1" value="${sliderVal}" oninput="onManualLTVInput(this.value, '${id}')" />
+        </div>
+      </div>
+      <div id="ltvResetWrap_${id}">${manualLTVPct !== null ? `<button type="button" class="link-btn" onclick="resetManualLTV()">↺ חזרה למקסימום האוטומטי (${maxLTVPct}%)</button>` : ''}</div>
+    </div>`;
+}
+
+function updateBudgetBoxNumbers(id) {
+  const b = calcBudgetEffective();
+  const bindingFactor = b.mortgageByPayment <= b.mortgageByLTV ? 'מוגבל לפי יכולת ההחזר החודשית' : 'מוגבל לפי אחוז המימון';
+  const setText = (elId, txt) => { const el = document.getElementById(elId); if (el) el.textContent = txt; };
+  setText(`bbMortgage_${id}`, formatMoney(b.actualMortgage));
+  setText(`bbLtv_${id}`, b.actualLTV);
+  setText(`bbBinding_${id}`, bindingFactor);
+  setText(`bbCosts_${id}`, formatMoney(b.closingCosts));
+  setText(`bbEffective_${id}`, formatMoney(b.effectiveBudget));
+  setText(`ltvValDisp_${id}`, manualLTVPct + '%');
+  const resetWrap = document.getElementById(`ltvResetWrap_${id}`);
+  if (resetWrap) {
+    const maxLTVPct = Math.round(b.maxLTV * 100);
+    resetWrap.innerHTML = manualLTVPct !== null ? `<button type="button" class="link-btn" onclick="resetManualLTV()">↺ חזרה למקסימום האוטומטי (${maxLTVPct}%)</button>` : '';
+  }
+}
+
+let budgetSyncTimer = null;
+function onManualLTVInput(val, instanceId) {
+  manualLTVPct = Number(val);
+  updateBudgetBoxNumbers(instanceId);
+  if (budgetSyncTimer) clearTimeout(budgetSyncTimer);
+  budgetSyncTimer = setTimeout(() => syncOtherBudgetInstances(instanceId), 150);
+}
+
+function resetManualLTV() {
+  manualLTVPct = null;
+  syncOtherBudgetInstances(null);
+}
+
+function syncOtherBudgetInstances(activeInstanceId) {
+  const holder2 = document.getElementById('budgetBoxHolder_q2');
+  if (holder2 && activeInstanceId !== 'q2') holder2.innerHTML = renderBudgetBox(calcBudgetEffective(), 'q2');
+  else if (activeInstanceId === 'q2') updateBudgetBoxNumbers('q2');
+  if (activeInstanceId !== 'q3') refreshFinanceDisplay();
+  else updateBudgetBoxNumbers('q3');
+  refreshGoalDetailPanel();
+  refreshTimeHorizonIfNeeded();
+  updateDashboard();
+}
+
+// ===== QUESTION BLOCK RENDERING =====
+function renderQuestionBlock(q, idx) {
+  const hidden = shouldSkip(idx) ? 'display:none' : '';
+  let inputHtml = '';
+
+  if (q.id === 3) {
+    // מחשבון יכולת החזר במקום סליידר — טבלת הכנסות/הוצאות עם שורות דינמיות
+    inputHtml = `
+      <div id="financeRowsArea">${renderFinanceRowsArea()}</div>
+      <div id="financeCalcResult">${renderFinanceCalcResult()}</div>`;
+  } else if (q.id === 5) {
+    inputHtml = renderTimeHorizonSlider();
+  } else if (q.type === 'choice') {
+    const sug = q.id === 4 ? suggestedGoalIndex() : null;
+    inputHtml = `<div class="options">` +
+      q.options.map((opt, i) => {
+        const isSelected = answers[q.id] === i;
+        const isAutoSug = q.id === 4 && goalAuto && sug === i;
+        const label = q.id === 4 ? goalOptionText(i) : opt.text;
+        return `
+          <button class="option-btn ${isSelected ? 'selected' : ''}" onclick="selectChoice(${q.id}, ${i})">
+            ${label}
+            ${isAutoSug ? '<span class="auto-badge">💡 מוצע לפי המחשבון</span>' : ''}
+            <div class="check-circle"></div>
+          </button>`;
+      }).join('') + `</div>`;
+    if (q.id === 4) {
+      if (sug === null) {
+        inputHtml += `<div class="hint-note">💡 מלא קודם את מחשבון יכולת ההחזר למעלה לקבלת המלצה אוטומטית — או בחר ידנית</div>`;
+      } else if (!goalAuto) {
+        inputHtml += `<button class="link-btn" onclick="resetGoalAuto()">↺ חזרה להמלצה האוטומטית</button>`;
+      }
+      inputHtml += renderGoalDetailPanel();
+    }
+  } else if (q.type === 'slider') {
+    const val = answers[q.id] !== undefined ? answers[q.id] : q.defaultValue;
+    inputHtml = `
+      <div class="slider-wrap">
+        <div class="slider-value-display" id="sliderDisplay_${q.id}">${q.format(val)}</div>
+        <div class="slider-track">
+          <input type="range" id="slider_${q.id}" min="${q.min}" max="${q.max}" step="${q.step}" value="${val}" oninput="onSlider(${q.id}, this.value)" />
+        </div>
+        <div class="slider-labels"><span>${q.format(q.min)}</span><span>${q.format(q.max)}</span></div>
+      </div>
+      ${q.id === 2 ? `<div id="budgetBoxHolder_q2">${renderBudgetBox(calcBudgetEffective(), 'q2')}</div>` : ''}`;
+  } else if (q.type === 'text') {
+    inputHtml = `<textarea class="text-input" id="textAnswer" placeholder="${q.placeholder}" oninput="onTextInput(${q.id}, this.value)">${answers[q.id] || ''}</textarea>`;
+  }
+
+  return `
+    <div class="q-block" id="qblock-${q.id}" style="${hidden}">
+      <div class="category-badge">${q.category}</div>
+      <div class="question-text">${q.question}</div>
+      ${inputHtml}
+    </div>`;
+}
+
+function refreshQBlock(qId) {
+  const idx = questions.findIndex(q => q.id === qId);
+  const el = document.getElementById('qblock-' + qId);
+  if (idx === -1 || !el) return;
+  el.outerHTML = renderQuestionBlock(questions[idx], idx);
+}
+
+function refreshSkipVisibility() {
+  questions.forEach((q, i) => {
+    const el = document.getElementById('qblock-' + q.id);
+    if (el) el.style.display = shouldSkip(i) ? 'none' : '';
+  });
+  refreshExistingPropertyBlock(); // מציג/מסתיר, וגם מציג/מסתיר את כפתור "הוסף נכס נוסף" לפי מספר הנכסים שנבחר
+}
+
+// שאלות 6–12 הוסרו זמנית מהזרימה — יוחלפו בשאלות חדשות בהמשך
+const REMOVED_QUESTION_IDS = [6, 7, 8, 9, 10, 11, 12];
+
+function buildQuestionsHTML() {
+  return questions.map((q, idx) => {
+    const extras = () => extraQuestions.filter(eq => eq.afterId === q.id).map(renderExtraQuestionBlock).join('');
+    if (REMOVED_QUESTION_IDS.includes(q.id)) return extras();
+    let html = renderQuestionBlock(q, idx);
+    if (q.id === 1) html += renderExistingPropertyBlock();
+    html += extras();
+    return html;
+  }).join('');
+}
+
+// ===== INTERACTIONS =====
+function selectChoice(qId, idx) {
+  answers[qId] = idx;
+  if (qId === 4) goalAuto = false;
+  refreshQBlock(qId);
+  if (qId === 1) refreshSkipVisibility();
+  if (qId === 1) {
+    manualLTVPct = null; // מדרגת המימון המקסימלית משתנה עם מצב הנכסים — חוזרים לאוטומטי
+    refreshFinanceDisplay();
+    refreshGoalDetailPanel();
+    const holder2 = document.getElementById('budgetBoxHolder_q2');
+    if (holder2) holder2.innerHTML = renderBudgetBox(calcBudgetEffective(), 'q2');
+  }
+  updateDashboard();
+}
+
+function onSlider(qId, val) {
+  answers[qId] = Number(val);
+  const q = questions.find(x => x.id === qId);
+  const disp = document.getElementById(`sliderDisplay_${qId}`);
+  if (disp) disp.textContent = q.format(Number(val));
+  if (qId === 2) {
+    refreshFinanceDisplay();
+    refreshGoalDetailPanel();
+    const holder2 = document.getElementById('budgetBoxHolder_q2');
+    if (holder2) holder2.innerHTML = renderBudgetBox(calcBudgetEffective(), 'q2');
+  }
+  if (qId === 13) refreshTimeHorizonIfNeeded();
+  scheduleDashboardUpdate(80);
+}
+
+function onTextInput(qId, val) {
+  answers[qId] = val;
+  scheduleDashboardUpdate(400);
+}
+
+function onNameInput(val) {
+  investorMeta.name = val;
+  scheduleDashboardUpdate(400);
+}
+
+let dashboardDebounceTimer = null;
+function scheduleDashboardUpdate(delay) {
+  if (dashboardDebounceTimer) clearTimeout(dashboardDebounceTimer);
+  dashboardDebounceTimer = setTimeout(updateDashboard, delay || 0);
+}
+
+// ===== COMPLETION COUNT =====
+function updateCompletionPill() {
+  const relevant = questions.filter((q, i) => q.type !== 'text' && !shouldSkip(i) && !REMOVED_QUESTION_IDS.includes(q.id));
+  const answered = relevant.filter(q => answers[q.id] !== undefined && answers[q.id] !== '').length;
+  const extraAnswered = extraQuestions.filter(isExtraAnswered).length;
+  const el = document.getElementById('completionPill');
+  if (el) el.innerHTML = `<b>${answered + extraAnswered}/${relevant.length + extraQuestions.length}</b> שאלות מולאו`;
+}
+
+// ===== DASHBOARD =====
+// ההמלצה מוצגת רק אחרי מילוי כל השאלון (כל השאלות הרלוונטיות + כל השאלות המקומיות)
+function hasEnoughDataForRecommendation() {
+  const relevant = questions.filter((q, i) => q.type !== 'text' && !shouldSkip(i) && !REMOVED_QUESTION_IDS.includes(q.id));
+  const allSharedAnswered = relevant.every(q => answers[q.id] !== undefined && answers[q.id] !== '');
+  const allExtraAnswered = extraQuestions.every(isExtraAnswered);
+  return allSharedAnswered && allExtraAnswered;
+}
+
+function renderDashboardContent() {
+  const ready = hasEnoughDataForRecommendation();
+  const res = calcResult();
+  const winnerType = investmentTypes[res.key];
+  const b = calcBudgetEffective();
+  const winnerProj = ready ? calcProjection(res.key) : null;
+  const pct = res.percentages;
+  const freeNote = answerText(12);
+
+  const headerHtml = ready ? `
+    <div class="result-gauge-wrap">
+      ${renderRadialGauge(pct[res.key])}
+      <div class="result-icon animate-pop">${winnerType.icon}</div>
+      <div class="result-gauge-pct">${pct[res.key]}% התאמה</div>
+    </div>
+    <div class="result-label">פרופיל השקעה מלא${investorMeta.name ? ' — ' + investorMeta.name : ''}</div>
+    <div class="result-title">${winnerType.name}</div>
+    <div class="result-tagline">${winnerType.tagline}</div>
+    <div class="dash-meta">נבנה בפגישה בתאריך ${new Date().toLocaleDateString('he-IL')}</div>
+    <div class="result-divider"></div>` : `
+    <div class="result-icon animate-pop" style="position:static;background:linear-gradient(135deg, var(--gray), #b7bccf)">⏳</div>
+    <div class="result-label" style="margin-top:14px">פרופיל השקעה מלא${investorMeta.name ? ' — ' + investorMeta.name : ''}</div>
+    <div class="result-title" style="font-size:18px;color:var(--gray)">ממתין לעוד תשובות...</div>
+    <div class="result-tagline">מלאו כמה שאלות נוספות כדי לקבל המלצת השקעה מדויקת</div>
+    <div class="result-divider"></div>`;
+
+  const kpi4 = ready
+    ? `<div class="kpi-card gold"><span class="ki">📈</span><div class="kv">+${formatMoney(winnerProj.profit)}</div><div class="kl">רווח ריאלי צפוי · ${winnerProj.timeLabel}</div></div>`
+    : `<div class="kpi-card"><span class="ki">📈</span><div class="kv">—</div><div class="kl">רווח ריאלי צפוי</div></div>`;
+
+  const sections = [];
+
+  sections.push({
+    icon: '💰',
+    title: 'יכולת כלכלית',
+    html: `<div class="kpi-grid">
+      <div class="kpi-card"><span class="ki">💵</span><div class="kv">${formatMoney(b.capital)}</div><div class="kl">הון עצמי</div></div>
+      <div class="kpi-card"><span class="ki">🏦</span><div class="kv">${formatMoney(b.actualMortgage)}</div><div class="kl">משכנתא אפשרית · ${b.actualLTV}% מימון</div></div>
+      <div class="kpi-card gold"><span class="ki">🏠</span><div class="kv">${formatMoney(b.effectiveBudget)}</div><div class="kl">תקציב יעיל לרכישה</div></div>
+      ${kpi4}
+    </div>`,
+  });
+
+  sections.push({
+    icon: '🧮',
+    title: 'מחשבון עסקה מפורט (עצמאי — לשחק עם המספרים)',
+    html: `<div id="dealCalcHolder">${renderDealCalc()}</div>`,
+  });
+
+  sections.push({
+    icon: '🎯',
+    title: 'מטרות ופרופיל המשקיע',
+    html: `<div class="tag-grid">
+      <div class="tag-card"><div class="tl">מטרת ההשקעה</div><div class="tv">${answerText(4)}</div></div>
+      <div class="tag-card"><div class="tl">טווח זמן מועדף</div><div class="tv">${answerText(5)}</div></div>
+      <div class="tag-card"><div class="tl">גיל</div><div class="tv">${answerText(13)}</div></div>
+      <div class="tag-card"><div class="tl">מצב נכסים נוכחי</div><div class="tv">${answerText(1)}</div></div>
+      <div class="tag-card"><div class="tl">ניסיון בנדל"ן</div><div class="tv">${extraAnswerText('experience')}</div></div>
+      <div class="tag-card"><div class="tl">מעורבות בתהליך</div><div class="tv">${extraAnswerText('involvement')}</div></div>
+      <div class="tag-card"><div class="tl">עניין בלמידה</div><div class="tv">${extraAnswerText('learningInterest')}</div></div>
+      <div class="tag-card"><div class="tl">ערים מועדפות</div><div class="tv">${extraAnswerText('cities')}</div></div>
+      <div class="tag-card"><div class="tl">דחיפות בקבלת החלטה</div><div class="tv">${extraAnswerText('urgency')}</div></div>
+    </div>
+    ${freeNote !== '—' ? `<div class="note-card">📝 <strong>הערות נוספות:</strong> ${freeNote}</div>` : ''}`,
+  });
+
+  if (ready) {
+    const scoresBars = Object.keys(typesMeta).map(k => `
+      <div class="score-row ${k === res.key ? 'winner' : ''}">
+        <div class="score-name"><span>${typesMeta[k].icon}</span><span>${typesMeta[k].name}</span>${k === res.key ? '<span class="winner-tag">✓ מומלץ</span>' : ''}</div>
+        <div class="score-bar-wrap"><div class="score-bar-fill" data-target="${pct[k]}" style="width:0%"></div></div>
+        <div class="score-pct">${pct[k]}%</div>
+      </div>`).join('');
+    sections.push({ icon: '📊', title: 'התאמת סוגי השקעה (ציר אחוזים)', html: `<div class="scores-section">${scoresBars}</div>` });
+  }
+
+  const donutSegments = [
+    { label: 'משכנתא', value: b.actualMortgage, color: '#0D1B3E' },
+    { label: 'הון עצמי בנכס', value: Math.max(b.capital - b.closingCosts, 0), color: '#C9A84C' },
+    { label: 'הוצאות נלוות + מס', value: b.closingCosts, color: '#c0392b' },
+  ];
+  const donutLegend = donutSegments.map(s => `
+    <div class="legend-item"><span class="legend-dot" style="background:${s.color}"></span> ${s.label}: <b>${formatMoney(s.value)}</b></div>`).join('');
+  sections.push({
+    icon: '🥧',
+    title: 'הרכב התקציב',
+    html: `<div class="donut-wrap">${renderDonut(donutSegments)}<div class="donut-legend">${donutLegend}</div></div>`,
+  });
+
+  const timeIdx = answers[5] !== undefined ? answers[5] : 1;
+  const timelinePct = Math.round(((timeIdx + 0.5) / timeLabels.length) * 100);
+  sections.push({
+    icon: '⏳',
+    title: 'ציר זמן — טווח ההמתנה המועדף',
+    html: `<div class="timeline-wrap">
+      <div class="timeline-track">
+        <div class="timeline-fill" style="width:${timelinePct}%"></div>
+        <div class="timeline-marker" style="right:${timelinePct}%"><div class="timeline-marker-label">${timeLabels[timeIdx]}</div></div>
+      </div>
+      <div class="timeline-labels">${timeLabels.map((l, i) => `<span class="${i === timeIdx ? 'active' : ''}">${l}</span>`).join('')}</div>
+    </div>`,
+  });
+
+  if (ready) {
+    sections.push({ icon: '📈', title: `תחזית רווח ריאלית — ${winnerType.name}`, html: renderProjection(res.key) });
+
+    const typeCards = Object.keys(typesMeta).map(k => {
+      const isWinner = k === res.key;
+      const fit = getTypeFitReasons(k);
+      return `
+        <div class="type-card ${isWinner ? 'winner' : ''}">
+          <div class="tc-header">
+            <span class="tc-icon">${typesMeta[k].icon}</span>
+            <span class="tc-name">${typesMeta[k].name}${isWinner ? ' ✓' : ''}</span>
+            <span class="tc-pct">${pct[k]}% התאמה</span>
+          </div>
+          <div class="tc-bar-wrap"><div class="tc-bar-fill" data-target="${pct[k]}" style="width:0%"></div></div>
+          <div class="tc-tagline">${investmentTypes[k].tagline}</div>
+          ${fit.strengths.length ? `<div class="tc-fit">✓ מתאים בזכות: ${fit.strengths.join(' · ')}</div>` : ''}
+          ${fit.gaps.length ? `<div class="tc-gap">✗ פחות מתאים בגלל: ${fit.gaps.join(' · ')}</div>` : ''}
+        </div>`;
+    }).join('');
+
+    const compareRows = Object.keys(typesMeta).map(k => {
+      const proj = calcProjection(k);
+      return `
+        <tr class="${k === res.key ? 'winner-row' : ''}">
+          <td>${typesMeta[k].icon} ${typesMeta[k].name}</td>
+          <td>${pct[k]}%</td>
+          <td>${proj.timeLabel}</td>
+          <td>${formatMoney(proj.profit)}</td>
+          <td>${proj.roi}%</td>
+        </tr>`;
+    }).join('');
+    sections.push({
+      icon: '⚖️',
+      title: 'השוואה בין כל סוגי ההשקעה',
+      html: `<div class="type-overview-grid">${typeCards}</div>
+        <div class="dash-section-title" style="font-size:11.5px;margin:16px 0 10px;color:var(--gray)">רווח צפוי לכל אפשרות</div>
+        ${renderProfitBarChart(res.key)}
+        <table class="compare-table"><thead><tr><th>סוג השקעה</th><th>התאמה</th><th>טווח זמן</th><th>רווח צפוי</th><th>תשואה</th></tr></thead><tbody>${compareRows}</tbody></table>`,
+    });
+
+    const description = typeof winnerType.description === 'function' ? winnerType.description(answers) : winnerType.description;
+    const checksHtml = winnerType.checks.map(c => `<li>${c}</li>`).join('');
+    sections.push({
+      icon: '✅',
+      title: 'המלצה מפורטת ורשימת בדיקות',
+      html: `<div class="result-description">${description}</div><ul class="checks-list">${checksHtml}</ul>`,
+    });
+  }
+
+  const sectionsHtml = sections.map(s => `
+    <div class="dash-section">
+      <div class="dash-section-title"><span class="num">${s.icon}</span> ${s.title}</div>
+      ${s.html}
+    </div>`).join('');
+
+  return `
+    ${headerHtml}
+    ${sectionsHtml}
+    <div class="dash-actions no-print">
+      <button class="btn-print" onclick="window.print()">🖨️ הדפס / שמור כ-PDF</button>
+    </div>
+  `;
+}
+
+function renderProjection(key) {
+  const proj = calcProjection(key);
+  if (!proj) return '';
+  const rowsHtml = proj.rows.map(r => `
+    <div class="proj-row"><span class="proj-label">${r.label}</span><span class="proj-val ${r.highlight ? 'highlight' : ''}">${r.val}</span></div>`).join('');
+  return `
+    <div class="projection-box">
+      <div class="proj-header">
+        <div class="proj-icon">📈</div>
+        <div><div class="proj-title">הכסף בעוד ${proj.timeLabel}</div><div class="proj-sub">מחושב על פי הנתונים שמולאו בפגישה</div></div>
+      </div>
+      <div class="proj-rows">${rowsHtml}</div>
+      <div class="proj-profit">
+        <div><div class="proj-profit-label">${proj.profitLabel}</div><div class="proj-profit-val">+${formatMoney(proj.profit)}</div></div>
+        <div class="proj-roi">תשואה על ההון: ${proj.roi}%</div>
+      </div>
+      <div class="proj-disclaimer">* הערכה אינדיקטיבית בלבד — מבוססת על ממוצעי שוק. אינה מהווה ייעוץ השקעות.</div>
+    </div>`;
+}
+
+function updateDashboard() {
+  const col = document.getElementById('dashboardCol');
+  if (!col) return;
+  const scrollTop = col.scrollTop;
+  col.innerHTML = renderDashboardContent();
+  col.scrollTop = scrollTop;
+  setTimeout(() => {
+    col.querySelectorAll('.score-bar-fill, .bar-chart-fill, .tc-bar-fill').forEach(el => { el.style.width = el.dataset.target + '%'; });
+  }, 50);
+  updateCompletionPill();
+  refreshTimeHorizonIfNeeded();
+}
+
+function resetProfile() {
+  if (!confirm('להתחיל פרופיל חדש? כל התשובות הנוכחיות יימחקו.')) return;
+  answers = {};
+  investorMeta = { name: '' };
+  financeRows = defaultFinanceRows();
+  existingProperties = [{ value: '', mortgageBalance: '' }];
+  goalAuto = true;
+  goalDetails = { capitalTarget: '', passiveIncomeTarget: '', homeValueTarget: '' };
+  timeHorizonYears = '';
+  manualLTVPct = null;
+  dealCalc = defaultDealCalc();
+  dealCalcAuto = true;
+  const nameEl = document.getElementById('metaName');
+  if (nameEl) nameEl.value = '';
+  document.getElementById('questionsCol').innerHTML = buildQuestionsHTML();
+  updateDashboard();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===== INIT =====
+function init() {
+  document.getElementById('questionsCol').innerHTML = buildQuestionsHTML();
+  updateDashboard();
+}
+
+init();
+</script>
+</body>
+</html>

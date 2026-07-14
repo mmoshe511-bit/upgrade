@@ -1,0 +1,1501 @@
+﻿<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>שאלון פרופיל משקיע | Upgrade</title>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap');
+
+    :root {
+      --navy: #0D1B3E;
+      --navy-light: #162247;
+      --gold: #C9A84C;
+      --gold-light: #e4c97a;
+      --white: #FFFFFF;
+      --gray: #8A8FA8;
+      --gray-light: #F4F5F8;
+      --gray-border: #E2E4EC;
+      --text: #1A1F36;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Heebo', sans-serif;
+      background: var(--gray-light);
+      color: var(--text);
+      min-height: 100vh;
+      direction: rtl;
+    }
+
+    .header {
+      background: #0C1A3A;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+    }
+    .header img { height: 200px; object-fit: contain; display: block; }
+    .header-fallback { color: var(--gold); font-size: 22px; font-weight: 800; letter-spacing: 1px; display: none; }
+    .header-fallback span { color: white; }
+
+    .progress-container {
+      background: var(--navy-light);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .progress-label { color: var(--gray); font-size: 13px; white-space: nowrap; }
+    .progress-bar-wrap { flex: 1; background: rgba(255,255,255,0.1); border-radius: 50px; height: 6px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light)); border-radius: 50px; transition: width 0.5s ease; }
+    .progress-num { color: var(--gold); font-size: 13px; font-weight: 600; white-space: nowrap; }
+
+    .main { max-width: 680px; margin: 0 auto; padding: 32px 20px 60px; }
+
+    .card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 40px 36px;
+      box-shadow: 0 4px 32px rgba(13,27,62,0.08);
+      animation: fadeSlide 0.35s ease;
+    }
+    @keyframes fadeSlide { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+
+    .category-badge {
+      display: inline-block;
+      background: rgba(201,168,76,0.12);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 50px;
+      margin-bottom: 16px;
+    }
+    .question-text { font-size: 22px; font-weight: 700; color: var(--navy); line-height: 1.5; margin-bottom: 32px; }
+
+    /* CHOICE */
+    .options { display: flex; flex-direction: column; gap: 12px; }
+    .option-btn {
+      width: 100%; padding: 16px 20px;
+      border: 2px solid var(--gray-border); border-radius: 12px;
+      background: var(--white); color: var(--text);
+      font-family: 'Heebo', sans-serif; font-size: 16px; font-weight: 500;
+      text-align: right; cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .option-btn:hover { border-color: var(--gold); background: rgba(201,168,76,0.04); transform: translateX(-2px); }
+    .option-btn.selected { border-color: var(--gold); background: rgba(201,168,76,0.08); color: var(--navy); font-weight: 600; }
+    .option-btn .check-circle {
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 2px solid var(--gray-border); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s; margin-right: auto;
+    }
+    .option-btn.selected .check-circle { background: var(--gold); border-color: var(--gold); }
+    .option-btn.selected .check-circle::after { content: '✓'; color: white; font-size: 13px; font-weight: 700; }
+
+    /* SLIDER */
+    .slider-wrap { padding: 8px 0 24px; }
+    .slider-value-display {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 20px;
+      line-height: 1;
+    }
+    .slider-value-display small { font-size: 14px; font-weight: 500; color: var(--gray); display: block; margin-top: 4px; }
+    .slider-track { position: relative; padding: 0 4px; }
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%; height: 6px;
+      border-radius: 50px;
+      background: var(--gray-border);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--navy);
+      border: 3px solid var(--gold);
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(13,27,62,0.3);
+      transition: transform 0.15s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+    .slider-labels { display: flex; justify-content: space-between; margin-top: 10px; font-size: 12px; color: var(--gray); }
+
+    /* budget box */
+    .budget-box {
+      margin-top: 20px;
+      background: linear-gradient(135deg, rgba(13,27,62,0.04), rgba(201,168,76,0.06));
+      border: 1px solid rgba(201,168,76,0.25);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .budget-item { flex: 1; min-width: 120px; text-align: center; }
+    .budget-item .val { font-size: 18px; font-weight: 700; color: var(--navy); }
+    .budget-item .lbl { font-size: 11px; color: var(--gray); margin-top: 2px; }
+    .budget-item.total .val { color: var(--gold); font-size: 20px; }
+
+    /* NAV */
+    .nav-buttons { display: flex; gap: 12px; margin-top: 32px; justify-content: space-between; }
+    .btn-back {
+      padding: 14px 24px; border: 2px solid var(--gray-border); border-radius: 12px;
+      background: transparent; color: var(--gray);
+      font-family: 'Heebo', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-back:hover { border-color: var(--navy); color: var(--navy); }
+    .btn-next {
+      flex: 1; padding: 16px 24px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, var(--navy), #1a2f5e);
+      color: var(--white); font-family: 'Heebo', sans-serif; font-size: 16px; font-weight: 700;
+      cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden;
+    }
+    .btn-next::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,transparent,rgba(201,168,76,0.15)); }
+    .btn-next:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(13,27,62,0.3); }
+    .btn-next:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    /* TEXT */
+    .text-input {
+      width: 100%; min-height: 130px; padding: 16px 18px;
+      border: 2px solid var(--gray-border); border-radius: 12px;
+      font-family: 'Heebo', sans-serif; font-size: 15px; color: var(--text);
+      resize: vertical; outline: none; transition: border-color 0.2s; direction: rtl;
+    }
+    .text-input:focus { border-color: var(--gold); }
+    .text-input::placeholder { color: var(--gray); }
+
+    /* RESULT */
+    .result-page { }
+    .result-icon {
+      width: 88px; height: 88px;
+      background: linear-gradient(135deg, var(--navy), #1a2f5e);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 36px; margin: 0 auto 18px;
+      box-shadow: 0 8px 32px rgba(13,27,62,0.25);
+    }
+    .result-label { font-size: 12px; font-weight: 600; color: var(--gold); letter-spacing: 1px; text-align: center; margin-bottom: 6px; }
+    .result-title { font-size: 30px; font-weight: 800; color: var(--navy); text-align: center; margin-bottom: 4px; }
+    .result-tagline { font-size: 15px; color: var(--gray); text-align: center; margin-bottom: 20px; }
+    .result-divider { width: 56px; height: 3px; background: var(--gold); border-radius: 2px; margin: 0 auto 22px; }
+    .result-description {
+      font-size: 15px; line-height: 1.8; color: var(--text); text-align: right;
+      background: var(--gray-light); border-radius: 14px; padding: 20px 22px;
+      margin-bottom: 20px; border-right: 4px solid var(--gold);
+    }
+
+    /* budget summary in result */
+    .result-budget {
+      background: linear-gradient(135deg, var(--navy), #1a2f5e);
+      border-radius: 14px; padding: 18px 22px; margin-bottom: 20px;
+      display: flex; gap: 0; flex-wrap: wrap;
+    }
+    .rb-item { flex: 1; min-width: 100px; text-align: center; }
+    .rb-item + .rb-item { border-right: 1px solid rgba(255,255,255,0.12); }
+    .rb-item .rv { font-size: 17px; font-weight: 800; color: var(--gold); }
+    .rb-item .rl { font-size: 11px; color: rgba(255,255,255,0.55); margin-top: 3px; }
+    .rb-item.highlight .rv { font-size: 20px; color: var(--gold-light); }
+
+    /* contact teaser */
+    .contact-teaser {
+      background: rgba(201,168,76,0.08);
+      border: 1.5px solid rgba(201,168,76,0.3);
+      border-radius: 14px; padding: 20px 22px; margin-bottom: 20px;
+    }
+    .contact-teaser h4 { font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+    .contact-teaser p { font-size: 13px; color: var(--gray); line-height: 1.6; margin-bottom: 14px; }
+    .btn-get-report {
+      width: 100%; padding: 15px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, var(--navy), #1a2f5e);
+      color: var(--white); font-family: 'Heebo', sans-serif; font-size: 16px; font-weight: 700;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .btn-get-report:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(13,27,62,0.3); }
+    .leverage-hint {
+      margin-top: 10px;
+      background: rgba(201,168,76,0.07);
+      border: 1px solid rgba(201,168,76,0.25);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .leverage-hint strong { color: var(--navy); }
+    .leverage-cta { color: var(--gold); font-weight: 600; }
+
+    /* SCORE BARS */
+    .scores-section { margin-bottom: 22px; }
+    .scores-title { font-size: 13px; font-weight: 600; color: var(--gray); text-align: center; margin-bottom: 16px; letter-spacing: 0.5px; }
+    .score-row {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 12px; padding: 10px 14px;
+      border-radius: 10px; background: var(--gray-light);
+      transition: background 0.2s;
+    }
+    .score-row.winner { background: rgba(201,168,76,0.08); border: 1px solid rgba(201,168,76,0.25); }
+    .score-name { display: flex; align-items: center; gap: 6px; min-width: 120px; font-size: 13px; font-weight: 500; color: var(--text); flex-shrink: 0; }
+    .score-row.winner .score-name { font-weight: 700; color: var(--navy); }
+    .winner-tag { background: var(--gold); color: var(--navy); font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 20px; margin-right: 4px; }
+    .score-bar-wrap { flex: 1; height: 8px; background: rgba(0,0,0,0.08); border-radius: 50px; overflow: hidden; }
+    .score-bar-fill {
+      height: 100%; border-radius: 50px;
+      background: var(--gray-border);
+      transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .score-row.winner .score-bar-fill { background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
+    .score-pct { min-width: 36px; text-align: left; font-size: 13px; font-weight: 700; color: var(--gray); }
+    .score-row.winner .score-pct { color: var(--gold); }
+
+    /* WHY NOT */
+    .why-not {
+      background: rgba(13,27,62,0.04); border-right: 3px solid var(--navy);
+      border-radius: 0 10px 10px 0; padding: 12px 16px;
+      font-size: 13px; color: var(--text); line-height: 1.65;
+      margin-bottom: 20px;
+    }
+    .why-not strong { color: var(--navy); }
+
+    /* ANIMATIONS */
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.5s ease forwards; }
+    .animate-up { animation: slideUp 0.5s ease forwards; opacity: 0; }
+    .animate-up:nth-child(3) { animation-delay: 0.15s; }
+    .animate-up:nth-child(4) { animation-delay: 0.25s; }
+
+    .zoom-cta {
+      background: linear-gradient(135deg, #0D1B3E, #162247);
+      border-radius: 16px; padding: 24px 22px; margin-bottom: 14px;
+      border: 1px solid rgba(201,168,76,0.25);
+    }
+    .zoom-cta-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .zoom-icon { font-size: 20px; }
+    .zoom-cta h3 { font-size: 17px; font-weight: 700; color: var(--gold); }
+    .zoom-cta p { font-size: 14px; color: rgba(255,255,255,0.75); line-height: 1.7; margin-bottom: 8px; }
+    .zoom-cta p strong { color: white; }
+    .btn-zoom {
+      width: 100%; margin-top: 16px; padding: 15px;
+      border: none; border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      color: var(--navy); font-family: 'Heebo', sans-serif;
+      font-size: 16px; font-weight: 800; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-zoom:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(201,168,76,0.4); }
+
+    .btn-share-result {
+      width: 100%; padding: 13px; border: 2px solid var(--navy); border-radius: 12px;
+      background: transparent; color: var(--navy);
+      font-family: 'Heebo', sans-serif; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s; margin-top: 10px;
+    }
+    .btn-share-result:hover { background: var(--navy); color: var(--white); }
+
+    /* CONTACT FORM */
+    .contact-intro { text-align: center; margin-bottom: 24px; }
+    .contact-intro h2 { font-size: 22px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
+    .contact-intro p { color: var(--gray); font-size: 14px; line-height: 1.6; }
+    .contact-intro .gold-line { width: 44px; height: 3px; background: var(--gold); border-radius: 2px; margin: 12px auto 0; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 14px; font-weight: 600; color: var(--navy); margin-bottom: 7px; }
+    .form-group input {
+      width: 100%; padding: 13px 15px;
+      border: 2px solid var(--gray-border); border-radius: 12px;
+      font-family: 'Heebo', sans-serif; font-size: 15px; color: var(--text);
+      outline: none; transition: border-color 0.2s; direction: rtl;
+    }
+    .form-group input:focus { border-color: var(--gold); }
+
+    /* SUCCESS */
+    .success-page { text-align: center; padding: 10px 0; }
+    .success-unlock-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(37,211,102,0.12); color: #1ebe5d;
+      font-size: 13px; font-weight: 700; padding: 5px 14px;
+      border-radius: 50px; margin-bottom: 20px;
+      border: 1px solid rgba(37,211,102,0.3);
+    }
+    .success-profit-reveal {
+      background: linear-gradient(135deg, var(--navy), #1a2f5e);
+      border-radius: 20px; padding: 28px 24px; margin-bottom: 20px;
+      border: 1px solid rgba(201,168,76,0.4);
+      animation: popIn 0.5s ease forwards;
+    }
+    .success-profit-label { font-size: 13px; color: rgba(255,255,255,0.6); margin-bottom: 10px; letter-spacing: 0.5px; }
+    .success-profit-number {
+      font-size: 46px; font-weight: 900; color: var(--gold);
+      line-height: 1; margin-bottom: 10px;
+      text-shadow: 0 0 40px rgba(201,168,76,0.4);
+    }
+    .success-profit-sub { font-size: 13px; color: rgba(255,255,255,0.5); }
+
+    /* WELCOME */
+    .welcome-hero { text-align: center; padding: 4px 0 16px; }
+    .welcome-hero .badge {
+      display: inline-block; background: rgba(201,168,76,0.12);
+      color: var(--gold); font-size: 13px; font-weight: 600;
+      padding: 6px 16px; border-radius: 50px; margin-bottom: 18px;
+    }
+    .welcome-hero h1 { font-size: 26px; font-weight: 800; color: var(--navy); line-height: 1.4; margin-bottom: 12px; }
+    .welcome-hero h1 span { color: var(--gold); }
+    .welcome-hero p { font-size: 15px; color: var(--gray); line-height: 1.7; margin-bottom: 24px; max-width: 480px; margin-inline: auto; }
+    .invest-types { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 28px; }
+    .invest-type-item {
+      background: var(--gray-light); border-radius: 10px; padding: 12px 14px;
+      font-size: 14px; color: var(--navy); font-weight: 600;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .invest-type-item span { font-size: 20px; }
+    .btn-start {
+      width: 100%; padding: 17px; border: none; border-radius: 14px;
+      background: linear-gradient(135deg, var(--navy), #1a2f5e);
+      color: var(--white); font-family: 'Heebo', sans-serif; font-size: 18px; font-weight: 700;
+      cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden;
+    }
+    .btn-start::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,transparent,rgba(201,168,76,0.2)); }
+    .btn-start:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(13,27,62,0.35); }
+    .time-note { margin-top: 12px; font-size: 13px; color: var(--gray); text-align: center; }
+
+    /* LOADING */
+    .loading-overlay {
+      position: fixed; inset: 0; background: rgba(13,27,62,0.75);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 20px; z-index: 999; backdrop-filter: blur(4px);
+    }
+    .loading-overlay.hidden { display: none; }
+    .spinner { width: 50px; height: 50px; border: 4px solid rgba(255,255,255,0.2); border-top-color: var(--gold); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { color: var(--white); font-size: 16px; font-weight: 600; }
+
+    /* LOCKED PROJECTION */
+    .proj-blur-wrap { position: relative; }
+    .proj-blur-content { filter: blur(7px); user-select: none; pointer-events: none; }
+    .proj-lock-overlay {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 10px; padding: 16px; text-align: center;
+    }
+    .proj-lock-icon { font-size: 28px; }
+    .proj-lock-text { color: white; font-size: 16px; font-weight: 800; }
+    .proj-lock-sub { color: rgba(255,255,255,0.55); font-size: 12px; }
+    .btn-unlock {
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      color: var(--navy); border: none; border-radius: 10px;
+      padding: 13px 28px; font-family: 'Heebo', sans-serif; font-size: 15px; font-weight: 800;
+      cursor: pointer; transition: all 0.2s; margin-top: 4px;
+    }
+    .btn-unlock:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(201,168,76,0.4); }
+
+    /* WHATSAPP */
+    .btn-whatsapp {
+      width: 100%; padding: 16px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #25D366, #1ebe5d);
+      color: white; font-family: 'Heebo', sans-serif; font-size: 16px; font-weight: 800;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .btn-whatsapp:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(37,211,102,0.35); }
+    .btn-email-link {
+      width: 100%; padding: 12px; border: 1.5px solid var(--gray-border); border-radius: 12px;
+      background: transparent; color: var(--gray);
+      font-family: 'Heebo', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-email-link:hover { border-color: var(--navy); color: var(--navy); }
+
+    /* PROJECTION BOX */
+    .projection-box {
+      background: linear-gradient(135deg, #0D1B3E 0%, #162247 100%);
+      border-radius: 16px; padding: 22px 22px 18px; margin-bottom: 14px;
+      border: 1px solid rgba(201,168,76,0.3);
+    }
+    .proj-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+    .proj-icon { font-size: 26px; line-height: 1; }
+    .proj-title { font-size: 16px; font-weight: 800; color: var(--gold); margin-bottom: 2px; }
+    .proj-sub { font-size: 12px; color: rgba(255,255,255,0.5); }
+    .proj-rows { display: flex; flex-direction: column; gap: 0; margin-bottom: 16px; }
+    .proj-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .proj-row:last-child { border-bottom: none; }
+    .proj-label { font-size: 13px; color: rgba(255,255,255,0.6); }
+    .proj-val { font-size: 14px; font-weight: 700; color: white; }
+    .proj-val.highlight { color: var(--gold-light); font-size: 16px; }
+    .proj-profit {
+      background: rgba(201,168,76,0.12); border: 1px solid rgba(201,168,76,0.3);
+      border-radius: 12px; padding: 14px 18px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+    .proj-profit-label { font-size: 12px; color: rgba(255,255,255,0.55); }
+    .proj-profit-val { font-size: 22px; font-weight: 800; color: var(--gold); }
+    .proj-roi { background: rgba(201,168,76,0.2); color: var(--gold-light); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
+    .proj-disclaimer { font-size: 10px; color: rgba(255,255,255,0.25); margin-top: 12px; text-align: center; }
+
+    /* IMPROVED ZOOM CTA */
+    .zoom-cta-cta-text {
+      font-size: 15px; font-weight: 700; color: white; margin-bottom: 4px; line-height: 1.5;
+    }
+    .zoom-cta-cta-text em { color: var(--gold); font-style: normal; }
+
+    @media (max-width: 480px) {
+      .card { padding: 26px 18px; }
+      .question-text { font-size: 19px; }
+      .invest-types { grid-template-columns: 1fr; }
+      .result-budget { gap: 10px; }
+      .rb-item + .rb-item { border-right: none; border-top: 1px solid rgba(255,255,255,0.12); }
+      .proj-profit { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAe0AAAFnCAYAAACLnxFFAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAFiUAABYlAUlSJPAAAEAgSURBVHhe7d0HdFRnlifw6c1n26FnZ9sB7HYGYzAY3MY2KJZS1VMWCgghJKEECCQyiJyDiSKJHE2UyElkkww2Njinzo7dPWfP9Pbs7M5M98zdul/plapK95WqpKriCf3fOb+DdN97VaWSrVv3i3/zNw++TgAAANAOiEEAAAAwHzEIAAAA5iMGAQAAwHzEIAAAAJiPGAQAAADzEYMAAABgPmIQAAAAzEcMAgAAgPmIQQAAADAfMQgAAADmIwYBAADAfMQgAAAAmI8YBAAAAPMRgwAAAGA+YhAAAADMRwwCAACA+YhBAAAAMB8xCAAAAOYjBgEAAMB8xCAAAACYjxgEAAAA8xGDAAAAYD5iEAAAAMxHDAIAAID5iEEAAAAwHzEIAAAA5iMGAQAAwHzEIAAAAJiPGAQAAADzEYMAAABgPmIQAAAAzEcMAgAAgPmIQQAAADAfMQgAAADmIwYBAADAfMQgAAAAmI8YBAAAAPMRgwAAAGA+YhAAAADMRwwCAACA+YhBAAAAMB8xCAAAAOYjBgEAAMB8xCAAAACYjxgEAAAA8xGDAAAAYD5iEAAAAMxHDAIAAID5iEEAAAAwHzEIAAAA5iMGAQAAwHzEIAAAAJiPGAQAAADzEYMAAABgPmIQAAAAzEcMAgAAgPmIQQAAADAfMQgAAADmIwYBAADAfMQgAAAAmI8YBAAAAPMRgwAAAGA+YhAAAADMRwwCAACA+YhBAAAAMB8xCAAAAOYjBgEAAMB8xCAAAACYjxgEAAAA8xGDAAAAYD5iEAAAAMxHDAIAAID5iEEAAAAwHzEIAAAA5iMGAQAAwHzEIAAAAJiPGAQAAADzEYMAAABgPmIQAAAAzEcMAgAAgPmIQQAAADAfMQgAAADmIwYBAADAfMQgAAAAmI8YBAAAAPMRgwDQrr0WkUjL5peJ5wCgHRODANAuPdApnGqXldOvbsyg37w7i0ZX5ovXAUA7JQYBoN1Jz0inW6cn0FfXptIvb0ynX9+cSb+9NVtV3dL1ANAOiUEAaDc6PRdF21eV0WeXJtEXl6vpy6tT6BfXp6lq+9fvzKSPL0+nBzpHiPcCQDsjBgGgXRhWnEXXD1fRx+fG06cXJzoS95Vq+urqVLpzrlpV29xMvqmmQrwfANoZMQgApvbya/G0d10J3T5VRR80jKGPzo2jT85PUEn78LaR1DfMRhmZGY5mcnu1zc3kxUMHiY8FAO2IGAQAU7rv0TAaOzyLbh0dSe8dG0W3T1bRndOj6cMzY+nG0TGUnzfA7fppEwucg9J+994c6v5ygtt5AGhnxCAAmE54ZAIdWl9ENw4Oo3cOj6Bbx+yJ+7g9cdur7bmTB9P9ncLF+9YvH+YclHbj1BT0bwO0Z2IQAEzjkacjaP6kLLq6r4SuHyijG/X2pH1oBL17pII2vlGomsql+3Q8DezE7jGq2v7te7Np+cJyFc/OyUblDdDeiEEAMIUBqTY6sXEIXd49lK7sLaZr+0vpel0ZnXuzlJISjadyVZQPpJ1rhqmEzd8/1sVCH16YqqptbibPysmisVUF9Pm12UjcAO2JGASAu+qZbpG0dMoAOr8tny7uKKBLuwrp8p6hdHVvCVWVZ6i+bem+lNQUatgz0jkobdfa4c5z3frEOwal2avtT6/MpC1rRtG3d+YrP3J5DAAwMTEIAHfFjx/uT3mZVmrYmEtnN+fRua2D6cL2ISpp18zMoed6RIv3cRP5pqVD6YPTY9SgNNcpYItmFjmvy8wa4ByU9vXtuUjaAO2NGASAkHvxpSjaMi+dTtZm0+kNA6lhkz1xb8mj3ctyyRovN2E/+kwkLZmepwalvX+ismkK2NmmKWCfvzWZMgakO++ZPrlINZN//T6SNkC7IwYBIGR+/HA/qiy00tGaDDq+JpNOrM2iU+tzVLWdn6XRfY/0b3YPN49zM7nroDR9CtjVg6NoeEk2zZuaT59ccCRuXint1TDNef++zZWqmVyvtpG0AdoJMQgAIdG9ZwTtnJ9Eh5an0pGadDq6ypG4F01IpYeflKdwFQ1KodNbi9SgtLfryt2mgM2aOIjud+nvnj+tQDWTc7XN65J36x2n4g90DqfT+8aravubO/OQtAHaCzEIACGRlWSh+iXJKmkfXpFGm2an0muvyf3WCXEJtHfloKZBaS5TwKaPy1FN5dJ9nLj1avvYzirniPIX+sSrdcm52kbSBmgnxCAAhAQn7bo3kqh+aTLlpMaqgWie1/TsE01Lqx0jyfVBaW+9WaSmgE0dnWWYrHW86MqhrRWOxH2lmtYtdczTZrwDGA9KQ9IGaCfEIACERHayhSYUx9FDTzSfwsXN49NHJbsNStOngK2ckU3PdpcrcpacnEzL5wxxrpLG//Ka5PouYIUF2c5rM7MznV8DgMmJQQAICR6E1jzWn0oGJqi+7ZPrsp2D0ngK2LKpA6jXy5Zm9+h4wZVjW8qcg9IOrC9vnrjt1fb7DZOoW2/vK6kBgAmJQQC4K3JSYunNhSlqUNqx1QMcibs2mxZPTFPN5NI9TLNpal3ym4eGN1uXfOW8Qud1euLmavvYrio1IM31cQDA5MQgAIRUVHgkrZuquQ1K4ylgPG/7tdeNK2trgpUOrMkX1yV33QVs7pR85z2dn4tWI8l5z+3Fs4vdHg8ATE4MAkBIPNU1jOaOiqe6NzQ6sFijuiWOQWkbZiaRJUpO1jxvm0eS71neOJLcZV1yngI2fWw2dXnRolZJe2v/CMeCK6fH0DyXxP38S3GOxH1tKg3IdN/OEwBMTAwCQEjkplnoyHKNDi51JO21U2wUHSE3g//YnqwHZ9ro0OqBTYPSdjrWJT+1pZCmVGbSo0+7jyTv0jOGLh+oUNU2r5TGC67o53jO9nsNE+n22cltGj3+eNcYMQ4AQSAGASAkBtmT9tEVGu1eYFMjyaVreGDaoIwEOrA8021QGq9Lfqx2MBXmJturb3kDEcaJ+0rdSOe65Klpqc5znLjfPzOpVUmbk3X99rF0tn4SPYg9ugFCQwwCQEik2qJU4pZHkfejgalxtGdxmhqUxsub6uuS73wjizKSreISp5KunLjr7Ymb1yU/N45e6Wd1ntNXSfMHb+upr1vOVixs2k0MAIJIDALAXcPJOjs5pml505XpznXJty3IoLiYWPE+V737xlJOZopbjBM3r0vO1faNo2Po+ZdafhxPr0cmqcraNWHzntz8b3ZO09xvAAgSMQgAIcfJOifFQjvm2pyD0g4uS1GJe/6YRMPlTV3ZEqxUt7bAOSht8bRct7XI+esDG8rVLmAHN49wzuFuyQOdI2j21BK3ZM1N49xEzslaT94/ex792wBBJQYBIGQ4WQ9Kt9C+RTY6vKxpUBovbzpnpJV69PK+TOnDT4XTkJxEOr4hX1yX/M2aIvfE3cmeuDfaE/e5cbRq4VC3x5JYE9PpZsM0Z7Lmrznmeo3eXM5V+I9+gsFpAEEjBgEgJPq9HmGvpm10crVGx1dqalDaIXvSHpkfSz/9mff+6p69o2lcebIalOa6LjlPATuwdgjVryuk63X2xH3QnrhXeSbucKrbOIw+PjeeJo/Nc3tc3WNdLbSppkLtAqZX0pycuerWrykpHqQqcP6a+7X5Ov6er0VzOUAQiEEACIkhmRY6s06j02s02v+GjUYXxtJDT3hP1jHRMbR6WppzUNqZTYOcU8BWTM+msHDHwDLec3vHsiGq2uaV0navGto8cW8aRp+cn9Bs9HhRYQ59eHGqY8/t9+fSljWj3Kpnz+pbT+ZnXPq7ufkcG5EABJgYBICQ4KR9eIWNBmfII8h1qr87NZY2zUpx7rmtr0t+cFUODS9IUs3k0r3TxmQ59tw+NIIu7R2upoDp5zhxr1rQ1ETOI8nfrK2gX749nX59cyZdOz5J7QSmn+eBaJyM9cTMXAeiceL+7KrjeyRtgCAQgwAQEo882Z/ue8Q4WT/ZJYwqBsc6B6Xx8qb6uuQLxyVTrEUeAf7Sz2MoK70p2eZkJjvXJT+2tcyt4tYNGZxJn781Wa1LzguuVFY0NZtzU7ne/K3j7z0HovV4OYG6231zG0kbICjEIADcVTFRkTSvMp7qlzQNSuN1yXkzkeKBCSRt5cni4+Jp4/wctVIa77ldXdm0RGlElJUu7C5X65LvWVPcLHFvX1Wm9txe+0Ypde7iGKnOG4qMHpXvaCa/PVclZ8+mcuaauB98LEJ9j6QNEARiEABC7r6H+1GaLYq2zbW6DUrjdcmXjEugqIgosQmdlzdNS4xXC67og9J4z219UNqCydmqf5uvfe5FCx3dXKJ2Aduz1j1xjyjLoVf6Ny26Ujgkm+6cr1bN5L+9NZsObB2jmsf185y4udrWV0TTEzcndU7WrtcCQICIQQAImUee6k+TymLpyEqbGpR2arVGJ1ZpagpY5ZBYtamIdB9X26WDrLR/2QDVt60PSuPlTY/W5rlNAdu2dLAzcXOiXr+oQO0CtnddiZoC5vq4MfFJdLFujNoF7BfXp9GejaPc+rX1ZM0JWseJms/piZtHlevXA0AAiUEACInslCh6a7NGlzZpdH6DRmftSXvnfCvFRkcaDkzr3jOCRhUkOFZK8xiUtnNx0/Kmz74QRZsX5apmct4FbPuyfGfiZjMn5Ko9t/etK1Xf89Km22pK6dOLE1Uz+ZEdo+jVMM15PfdrL1tQ7pwCxrgJXF8hjRM5X6cvwtLj5wnOewEgQMQgAITE0BwLXdmqqcTN1Xav3sYrlPXtG0GzKhJU37bnoLRpFUn0er/mG45w8ubErRZc2VuipoC5Ju6kpCR6/0Slas7esrxYLbhydm8lpaenOa/h/u035pTQr9+Z6ZwCxgmaB5zxedepXnri5n/Rpw0QBGIQAEJCi49U1bbRCHKutmMiI2njDKv7oLSlLQ9KczV5ZIaqtnmltB3L3RM377vN/86dPJhSU5vWK+/8XDQtmlmkmsn1KWBL55Wpilu/RueauPWmcc9V0wAgAMQgANxVPCiN524fWGJTg9J4z+2mQWlWw0Fp3hQNSlHVNq9LPm2M8WplnZ6NovnTClQTOU8B4z23R40YpEaSu17HA824onbdmpO/58TdD4PQAIJDDALAXaEPSjtbqzkHpR2v0eiYPXHzoLTuPX3b4IM90635muU2q9W5Lvn0se6Jm5P1HHu1zbuAqWbyfZVUUT6QHvDYVCQzK5NO7x/vnALGPBO3Pmfb9T4ACAAxCAAh1fvlcFo9NV71bV/c6D4oLS/dQi0tbap76MkwKsuz0faFA6hhU64alOZ5Te9XYqlh+1C1C5hr4t74RiHdPlVFp3eNoNTUVLd7OHFzte06Baxh/wTKyslybhbimqg5cetTv1wfBwDaSAwCQEi8/Eo47VqUQG/v0OjaNo0ub3EMSls+KZ7iY7zv7qXjZnJLpIVWVierQWkn1ma5TQGbMMx9X232XI9oOlhbpNYlT0x0TOcqKxpAycnJbtfxntsLphfSF5ernSulLZlTQi/0cfSDc1+2vioaJ23XxI0+bYAgEIMAEBJleRZ6902NbuzU6Mx6G00ZHkvPvtDywDLGTeUVg+Ps1XiS2nPbdQrYtgUZjmp7Y65acGXDvGw1ktz1fh6MxoPSeF1y1zhLSUmhLStK1C5gPAXs/IEqSs9IdzaVP9bFogalfXJ5hpoCxkmbR5N/1pi4sa82QJCIQQAIiXJ70j662koD04xHkLviZvKBqRZaP92qBqUdWJzoXJd898JUqiyy0osvRalreaW0GZUpqpmcdwHjBVd47rbr43HiHl3uWOqUF13JzUmlE9uHqWbyDxrG0Lyp+Wr+tn593zAb1S4rp1/emO42BYybxzlx66PIXfu4ASCAxCAAhESnp33rq46LjqTFY+Odg9IOL9OcU8AmlsRT377GTenpSQl0aPVAtVIa77ltjZcHiNUuHEK3jo6k41vLadDAdLeV0tLS02jHmmH0xZVqNQXs8pEJVFUxWFXcL9gr7E+uznQmbr4efdoAQSIGAeCu42ZyfXlTHpTGe26f5NHk9qQ9vyqeLBHGq6Z54pHk6+dmOdcltyY0H6CWk5lCfV517MXNuPLOy82ght0j1Z7b3Ey+0564MwY076vmpvEz9RPdEjfWHgcIAjEIAHfFo/bKOyc1iuqXWZ2D0i7wSPJajWqnJ6gNRR72cSS5ZERhsiNx7yygzLSm9cRdPfpMpBqUdvlABd05PVpNAeNmch6U5nktz93matvxtaNpHNO9AIJIDAJASEVHRtDSSXHOQWnXt2t0datG+5dYqSI/Ru27Ld3XGv3DYulY7WC1mUj1qKatO3lEOU8B4z23VTP5Nr2ZvPnccO7bXjx7KN05V00fXphKmdmZznOYpw0QRGIQAELCEhVB13fY6PY+jd7fq9G7uzU6v9FG0ypi6TkfR5G3Bo8kXzEj25G4G/fcXjMvT00Bq12YT5EWW7N7Oj0XRfl5A9RIcn0K2PFdo+nK0YlqUNqMKUOd1/Lcbaw9DhAEYhAAQmLEEAt9VKfRNXvinl0VS1ERbRtxzX3c0RHRahew+aMTqcdL3ud6Z6Zpahcw/tpms6mmcc9rUpKTaeXcQtVMzlPAzu2vouqxg6lbb0f/N08D27BiOP3m3Vm0f8to56hxnr/t+jgAEABiEABCIiY6glK1SLr/Uf/WEXfVo1c4Dc2OoSXjEtymgOm7gC0Ym0y8Upp0L3vk6eYfFLq8aKEZ4wbSpX3D1S5gV+pH0tzqwW7TvzxlZg2gj9+aTg0HJmC6F0CwiEEAMK2Hn+xP6VoUzRgRR/sW25pNAZs9MoGyk2MoJzWW9ixKo6M1jgVX8gZY1dxt6THZfY+EUXaGPeGvd6yU9s6hETRz/ECKEprKjfCgtFP7x1NDHRI3QFCIQQAwDV50JTwsgiaXx9LexVbnuuT6FLCFo+MpN9VCPYTNRLi5nLfvdF0pTdp3m9XMGqh2AVtYnUOJmua2faeEt+7kVdIKhmQ321Rk1pRizNMGCAYxCAB3Fa9JXjrIIq5LvnFWAg0fHEM9ezdP0kZ4z+3RQ23Odcl5pTTPZU3DwuPEpnIdz9uOjtVoYlUuNewZSZ9cmKC277x1egJdOjiOXg3X3K6X9t0GgDYSgwAQUp2f6U9pWiTVTI1Tg9J4NPmtPZqaArZzYQJVFcWoatuXpU694b7tsSWJKnEfXJVD/fo3n3vt6rkXLVRakEEbFhfQe8dH0e2TVbRlWTENL8129m/zlLBFM4voq2tTaf2yYc323QaAABKDABAScZYIurTVSp8f0ejTQxp9XK9RQ63VMZI8MoLub2OSNvJ0twh6Y1Ka2gVs1pg0Z5wrbd5ze+HkHDqzo1ht37mrppBKCzPo5dccO3sZ6dwlmhbPLlbbdw4tGiheAwBtJAYBICQqh1pU0l40PpbSEyNVxS1dFyw9+0TT0mrHPO1JI9LUSmlbFg+iytJ0Co+Mb7FfW8KD0ZbMLVW7gEnnAaANxCAAdDjPvMA7jQXuQ4O+vCkABJAYBAAAAPMRgwAAAGA+YhAAAADMRwwCQEg99mxoB6ABQDslBgEgoPqHhVN5fhStmh5Lh1bH0/fnNfr2nEZfn9Hotw0a/fqURr86qdEvjmv05TGN3t1ro+0L42nb/HhaOSWOhg22qClgXboHb+cvAGgHxCAAtJnNGks7libTH64OoD9eSaE/vqXRH+x+f1Gj7y9o9J09cX9ztjFxn7YnbnvS/uUJjb6yJ+0vjmr02WGNPjmo0Uf1Gn1wQFMLrrzXuOAKr5S2aHwcZadE0bNB3MITAExGDAJAqzzQOYxq5mTRV+cL6cKubFo1O4XKhsTZK+1Iuwjq3z+c+jUqzYuisaUW2jwvjk5vSKDf2BO3qrbtiZurbdcFV3j7zjv7HXtu80pp7+zS6MZOja5v1+jKVo1OrrHR3Ko4ykiMomeeRxIHuGeJQQDwCy/dOW5UJq2cl0v9wh37TPvrgU79KD4mgqaNjKHjaxOc1TYn7mbV9m6NbtoT93WPdckv8GYitRodWm6jxWPjaVCahV7shWVFAe4ZYhAAfMYJOzs7lR7vGuUW79EnmsZXJNGEERrNm2CjI+sSaecb8TRhmIUmlFsoJz1SVdzde8mV8QOP9qP0pEhaMC6Wzm60Oqtt13XJ9Wr7qr3a5qR9caPm3AWsYa1jF7DjKzU6ukKjuaPiKTvZQt2F3cAAoJ0QgwDQKlZNo20rBtOXF0rphxul9Pu3C+n31/PpD9cGNvZtp9IfLzf2bV/S6IcLmhqU9vlRm2omH5obRS/0lJN4p2f608TyGDq51qqayfVqW98FjJvJ9Wr73HqNzjRu33lilab23D6yXKODSx17bh9YnEhzRlopJyWWevSKFJ8v2LJysuwfeLDnNoBfxCAA+OX1CBvVbymj72+Noe/fraIf3qmgH26W2RN3sT1xF9Afrg+yJ+5se9JObxqUZk/anoPSftfgGJT2YZ2NamfHUYa90uaK2/P5uvYIo1mVsXRxk81RbdsTt15tX9rUWG3XulTbNY5q+/AyjeqXOBJ33RtJVL80mQ4tT6U9i9JoynCNUm1x9PTzwU2kr4Un0ql94+iFlxPE8wDghRgECLJrNz4U4+0NN42vXFBM370/hb57byJ9d2s8nd9Xpvq2x49MJ6stgfqFx9hZ6MFO/alH74hmg9LGl1tozpgYqq+Jp4aNCWoKmHNQWuMUsDUz4igtMZLuFxJ4ZHgETauIpTO1Nme1zc3kXG1zM7lebXMzuV5t173hqLbrliTRwWUpdHhFGh2pSadjqwfQ8TWZdLI2W+0CNq48mTKSrdTrZUub1iXv/Fw0ZQxIp93rK9QuYN37eN8xDAAMiEGAIHopbAjxMWLcEvF8e8FNu2frxtPnV6fYE/dQsiYmqyQuXesvXmzltdfDaUByJI0qstCuxfH0zh6bmgLGe26n2JoncN5rW4uLpPlj4lS1rQ9K42r7VGO1zc3kzartJY5q+8jKdDpak+FI2uuy1Z7bDRtz1fad57YOpgvbh9DxDflUMzOHRpWkkc1mo959Y6lP3zjq82qc2rqzS88Y+vnrCcrwkmyaNHoQHdwygj67NIm+uFxNx3ZWUbfeSNgArSYGAYKo4fxNlbS/+/7vxfPtweNdLbRlzUgaW5UfsETtC96685W+4TQ830IrquNodmUs5aZH0aNPu1fBnMCtMZE0pzLOWW3rg9K42j7krLbt/zZW2ypx26vto6saE7e92laJe1Mund2cR+e35dPFHQV0aVchXd49lK7uLaFr+0vVnts3Dg6jdw6PoFvHRtJ7x0fR7VNV9MHpMfTR2XH0yfkJ9OnFibRwRhE90AmD4ADaRAwCBMlPfhZH//qXv6ik/Ze//JWiEivE68zu8a4xYvxuuN+eoF9+xTgZcgKPt0TSjBFxzkFpXG27DkrTq21uJter7RNrs1TSPr1hoLPaVol7Z2Pi3mNP3PtK6PqBMrpRb0/ah0bQu0cq6L1jo+j9E5V05/Ro+vDMWGrYM5Ji4pPE1wYAfhKDAEGyct1+lbD14+KV98TrIDh+/HA/SrVG0cpJCaradjaT26ttfVCaaibXq22XZnK92uZmcr3avrK3WFXb1+vsiVuvto86qu0rdSNpWHEW3Y/qGiBwxCBAkPz5z//UmK4dx1/++ld68sUM8VoIroee6E/REZFUlBlDS8ZZVbXtOSiNq21uJter7bNbPJrJudre66i2uZn85qHhtH5RASUlobIGCAoxCBAEPPCMk7TnwdW3dD2EFlfhfftGUk5qLFUP02j+2CTatzSjWbWtD0rjpP3Wm0W0anYuDR2cqgalSY8LAAEkBgGC4IuvfteYpt2Pf/nXv4jXg3k83S2CevaJVqTzABAiYhAgwHiaFw88kw6uvtv79C8AgJAQgwABpk/zMjra8/QvAICQEYMAAeQ6zcvoaM/TvwAAQkYMAgSQ5zQvo4Orcel+AABoJAYBAshzmpd+eFbf/D2mfwEAeCEGAQKEB5j99a//ppIyjxL/05/+keYs3qqazPnc19/83m2AGqZ/AQB4IQYBAkSf5sUrnxn1WfPIcm4a56TOVbl0DQAA2IlBgADganr05JXqX+m8J76ucPg8NJEDABgRg9AhcdLkaljia+L1hpOx9NhcaUvX66R72gIfCgCg3RKD0CFxQpMOXvyEz0n3+GP77pONj+h+fPDxV82u5Q8J77z3qTovLX3a2oOb4PV/b3/4JRZ1AYD2RQxCh2SUtP/hT/8Y8qTNA9RCcfAHAh4cl1c6s9lrAAAwHTEIHZJZkjaPLg9kde3LwSPY12897PY6AABMRwxCh2SGpM3N4noTdqgPnpqG5nIAMDUxCB3S3UjanpuF+Lp6WrCO//fP/9KmgWr8PrG0QZNo1sLNfvH2HvM56R5/6K8tEIMKJfy4PFvgrWu37R/EfqHeT/76yMkralZAIJ6XH8Pf91b/uVsa8NgW/Nht/R09hQGS4AsxCB0S/9GRjmAmbe5P1s97q7L/7d/+vfGrth2clFs6/FlO1TVRtfXgP9zSczA+F8iDkyonUum5WoOTFv934u3g53yqZ+sTE7/X//CnPzc+WuuOP/3vf3R+iJCew1f8/8P2PSfV4wXqiE4aKT4XgBsxCB3S3UjavlTZ3N8cqGZrTi78WN6a4PmcdK8nTqSB/KMdyqStH5xI2zoFju//93/37UPVb7/+gX70k37i47SEK2xfn8eXg19Let4k8bmM8AeHwycuNz5CYA8kbfCJGIQOKdRJm5Mj/xHUz//j//m/jWfcj2s3PnR7nEDg5+UqXzo8X5cnPheIytrzuBtJmw/+4NGWplmuOP05uGVCepyWBOs9WFm73/5BQn5OV/x7v/PRV413Bf5A0gafiEHokEKdtF3XGR8/bXVj1P0I5padPM3LaJS6t+fU+2sDfdytpM0H/0w/Ep63Jf5U2frR2mo7mO+BL4l75oLN9p+18YYgHEja4BMxCB1SKJM27+jlWs0aVb3fff/3bo8RaEb7fPO0M+l6/uMerONuJm0+WvM7NnpdnJi579io+6A1CSrY70F63mTxeXVt7U9v6UDSBp+IQeiQQpm0XQd7cV+l1MfMCTXYU7CMDmm3MaP3Rz+4mZgHOPF13prX7xauivn1GSVSfv3Sfd785nffN97tfjzVc4A6z03h0sHP5UuTtCujpN1S1c4/N/9OWhowyO+L0WPxWAijFgV+TO4bN+PvHO5BYhA6pFAlbW6Sdh38pO8E5nn4OiCsLYwO6ec16rvlqjKY04kCjd/7fxASNycffxKpGhjWeK/r4ZmQpQqVE+TfPhHv9ngtaW3S9sQfXPi/aekoGjFfvMdoEJzjPWvdwDqAVhGD0CGFKmm7DizjZGfUrxzsvbW5T1tqHucBcZ5JmBOddHDyaY8VltTM763SlBw+eaXxTvfDs5l3m8dYBv0oGuHftKtAJW1mlIRV377weEb92WjShpATg9AhhSppuz5W/dFLKuZ5eFbjgcaJ1qgfnQ/P67k6k47WjoS+24yarX1NgPy7kZKeNMjMqGnZKEEaCWTSZkZTt6QWACRtMA0xCB1SKJI2N4W7xv75X/618VncD38WOPEHJxujPnT98HyNzKgyba/9mG1NgEb3G32Iaanv2xeBTtpG1baUiPm/f1+vBQgqMQgdUrCT9qIVO9120+LqVWoaN5rmxQly94Ez9Mtff0u//8P/arzav8NoLrh+8OuRBr9JA5g45nldeyH9PI7KV77ek79J2Kiy5w9D0vWSQCdtJiXi2Ys2N3sfjFoW/G0tAGgzMQgdUrCTNlc2rt8bDUCTKl1O9t6q40Ad/IHA87mZdHgbbc0Jxht9lLl0b7AZTVvzdfS4qlAb73E9eIqXUdLnD1xS0vNnzja/b9LRlqQpDZKrWc9ztps/5rbdJxqvcD/4Z+D+ef59toXn8wGIxCB0SPyHQzoClbRdceUiVtkGla63/udAHfyhwKgfXTo4iUjXMn8OTqL+NLNzH7HrH3tfcKLl18uVodHB10nP58loAFq6x4cyT4dPGNzn41KiwUjal66+3/goTYfRiHD+HQVzRbS2/BzQgYhB6JD4j7Z0BCNpb31Trlr+/Od/anYtP7eU4AN5cML2Nm1LOrwNQvP34GTaUuLm1yc1awfiUM28wnN68mcAmidHH3LjDS6Hr3O273bSZvw7kO4JxIGkDT4Rg9AhhTJpGw1Ak6Z5GfWHBuLgPbR50FtLCVM6vL0nrTla6t8NVsLmAXXePrC4MvpdeGt1cGW0qpgvc7aDkbSlJm9vSZvx792oT78tB5I2+EQMQocUqqTNzd9S5ey5tKnOdSU1z4O32uTX5yv9eXl5VF6q1Kg53JN0eEtUrT2MXo/R76athz8Jm7V1FLhRf7q3VgudGSptHosgtTQE4kDSBp+IQeiQQpW0jQagGU3zMkra3KTNr8tXviZoiXR4S9rS87viQVvSYfSYfE+gD26W9uc94dcg5Ss1AE24XsIfEFo7CjsYSVvqozZK2kZTxPSDfwa+t7WQtMEnYhA6JKPEEMikzUlCGgXO07yMKj6jpP3b3/0gXh8MXJF6HpyspGt9xUnT8+A/3tK1RgmrpUQhvW4+WvP7lF4vHy0NQPNkNJird3iBeL0uGElbSsLSlC9m1MrAS5/6M5AQoE3EIHRI/IfcaMBXoJI2V9PSIU3z0pkhaXMC9Dw4YUrX+oo/wHgeRo9pnLCaX+vK6D5/P3BwUmrtADRP3uZse/t5Ap20jX6mMdU1zV4H//fv67UAQSUGoUPiP0xcVUuH0VaV/uAkJX0o4Ji33bzMkLSNEkZbmtyZdEjXtTZpc2L6jT2xSoc/H8S8JVrpem+MkiW3CnhLwIFO2kb909IqZ0bLmPqzohtAQIhB6LCMVgzzVgn76utvft/4aO4Hz8GWrteZIWlzf6Z0tCZpuZIO6brWJm1m9NpVP7JwvSQQy5C6as0mIoFO2kY/k/R4Rkm7tc8N0GpiEDoso1XHuBqunl0r3uOLY6euijtq8dFSFW+GpM2M+oe5YpOub4mUTLkZXrq2LUmbSc37fPgyatvRNNx4g8vBj9napmGjOduOVdXkRBjIpG20upnR8xsl7fS8yc2uBQgqMQgd1u0Pv2z8c9T84MFivK2mr1OEuBmU/zh7W83M2ypkOrMkbaOkwQef459Xuk/C13J/sOdh1Nfc1qTN77GUdPiDyN8+4f11Gw1Aa+2HFZ2/1Xsgkja/D0Yrs/FhtAGIUVM6/w793RccoE3EIHRYRnOoXQ+9CZ2TMSdOCS+ewtcZVdf6wfOlpdfhyixJm//gG1XbfPA5rj45uXAFyxWqJ/7jz+eNHseo8m1r0mZGj+Gtib+1/c++MJqzPabav/eAq13pvdbxffxcRq0N+qG6Cwx+Jn4c6X3gg98Lfnyj37mv/PnQBx2YGIQOzaiJPNBHSwPQdGZJ2syofzhQh1GrQyCSNicFo4GGvQ1aTwI5AM2To/qXq1cpeRq9B4E4OPG21D9vtJpboA5s8wk+EYPQoalq+y/eq+1AHDwwTXp+T2ZK2syoubith7dEGIikzbjSlw6jvvQ7H8kbjARq1LTRnG0pgQUzafNca8/n82TURB6oA0kbfCIGocPjfat5Xe5gHZywfW0ONFvSZkbJr7UHN816ez8ClbSZUTMxtyK4XudYvazxpMvRlgFonhyJsPGBXQ7+YOT5HMFI2lxh+5MsjQawBeJA0gafiEEAO664W+qT9vfQB7P5039nxqTNuHk3EFU3V9gtvR+BTNoqGTfe73o4BlU1vY5gDUBzxT+3UZ+55wAv7vcNZKXLP99TPf2fZ181aaVhN0NbDiRt8IkYBGjEf1R556227GfNfeTsnfc+VX94pefxxqxJW8fJm/t+eeS3NCJcOriy5mRt1IftKZBJm/FzSwc/D5/n37vUhxuIAWie/JmzffjE5caz/h/8nnOi5g8dvr7v3vDj8PvILQ/82G09kLTBJ2IQQMB/6Djp8h+rRSt2qmRqZP3Ww87RtL5OETOSlD1efI7x01aL1wMA3LPEIAAAAJiPGAQAAADzEYMAAABgPmIQoAP7T38X5vYvAIBpiEGADmz6/I1quhFPeetrKaafPmMTrwPzSMoZL8YB7jliEKADKh+9mP7z/wynivFL1UIjP+ueRplDptCyNXto5sLNyop1+9S1+eWznbGlq/fQklW7qfPzKRSpjaDla/dSt765bo/d9ec5tHbTQZq9aIsy941t9HQvx6piz/bOopiUUWoqVVnVIuc9nbomky1zrHpN+nPp+IMFXzMgv9o5x3tI+Rz17/2dYyi7cJrbffx8U+duoP/+SLS6ZnDZLLW72rrNB2nyrHXNpnEZ3ftffhqhpoVxfPHKXdQnolBdr2WNVT/X6g116l++Ltw6zPkY/Fz88/dPKPf6uvh34Po6WMmohW7nUgZOpEe7Jrmd27HntPMxFyzbod43jgPcc8QgQAfE09T+60MR9ODjcfTQs5p4Te2WQ81iqbkTKTF7nPN7TqKc0FyvYZzY+fH1a+qOXFRfc/KeOGOt+nrrmyec13Oir5q0wvm9K/11DBvzBvXqn6++1j9Q/N1TVpUM9Wt1/MFg0kzH89zXyeKMc6Lj5K9/L3G9V8eJed/Bc+pn4ufUE39u8YxmyZffU/75XWM618dev/VIs7nnG7cfVTH93NCK+aoFxPWc6/Xe3jeAdk8MAnRAUkL25EvSZtJ1rkmbcZXLiY8rdK42OcZV6mPdUtXXrsmn+6uDnPcx/fG5WVh/bj3mmrT15KbbvPOY2/fsBftj65W7K1/uHTVxOfV4Lc8txj8jV9w/col5Jm3Px96045hKvus2HzJM2vq5vNJZqmJ3Ped6PZI23NPEIEAH5EvS5mrcM9bapM3fczJzTdrcvM5N7/z1i68Pdu6Cxk3L+n1Mf/ze4QWqSZ0HzW3acVTFOOlPm+d4PP5goN/D9GtcPdEjXVXbnnFf7i2tXEivRA9tFl9nf33ekvZa+2O7nt9of2z+Xkra8elV6l8paevnXD3/ykAkbbh3iUGADsiXpN1w/mazmK9Jm/u6W0rafF5P0LyMpyXZsbSl6+P9x//Rn+qPXlJf8yA57i/mr//bw5HqX076yTkT1Neer8OfpO3LvavWH1CVvWe8paTted5b0tZJSVvC/fVMOgfQ7olBgA7IKGnHpVWpxMjrXnPC8DzvmrQHDp2umqY9m5J56dede0+7xTyTNg9843t5u0ruE5+3pKlfml8bV9OcXLlJOD1vsopzP/LVGx+o+7mJmwdh6euH6/fpXzM98XKFzM/FuCn78vU7qlnZ9VrpXh5Exs/Dz1dTe0AtVet6jS7USZs/yPDPwh8i+APNfZ1i3M4D3DPEIEAHZJS0GSertmyU0ZZ7mf7a/sPf9lc8z4ca98VL8bvNrK8LIGDEIEAH9FpsiRg3AzO/NgAIITEIAAAA5iMGAQAAwHzEIAAAAJiPGAQAAADzEYMAAABgPmIQAAAAzEcMAgAAgPmIQQAAADAfMQgAAADmIwYBAADAfMQgAAAAmI8YBAAAAPMRgwBwT/rxw/2oe88I6t4rcLthvfTzGOW+R+7+7mN3U/eXE+j1yCR6vCu2BYUgEoMAcM/gRJ2VZKG1U2y0Y14iTSpNoJyUWPFaX8XHxdOGedl0fls+rZieTQW5SfTI0x1vW0xO0lvWjKJv78yns/WTaPbUEhWTrgUICDEIAPeEvn0j7MnaqkSFR4nX+OOZbpG0tHoAHVk3iIbkJHbY6vqBzhG0ebUjWa9YOJx+huoaQkUMAkC7Fx0RSfVLNCrMDExC4YR9aPVAlbQ7clM4J+wzdZNUZd3j5wniNQBBIwYBoF3r0TOcDi7VVOKWzvvrx/YkfXBVDo0vTxHPdyR128aqhP3gYx2vOwBMQAwCwF113yP9KDM5ih55yv+Klvuw35xvo0mlceL51nhjUhrtXJx1T1TY1sR0ys7JFs+1ZExVAX1zZz4qbLh7xCAA3DW2uEi6vEWjtzZrNLnc/wFj86viVdLm5C2db8mPH3ZPzHmZVjq9YSD17BPtFm9v9GZt7odmP3vev24DHmD2ze35NM6euH8knAcICTEIAHeFZk/YDetsZIuNpC1zEmhkgX+JJSYyko4s1+jVvv413e5ZnEa5afE0eqiNFo5LdsYffjKcTq3PoRmV5mgWrx47mO7vFC6e84YTdkPdRKrfPlZV2Zx8/W3evnF6mmoW/9FP5PMAISEGASDknnshjK5t0yg8LEI1i3OlHdbfv8SyaaZVVdrSOSOWKAsdqUmn116Lpn1L0mlQRlPT79iSRKpbmaX6tF3vuRvmTSugd06Oo8e6+F/xb1o1kuq2j1EJd/mC4Sp5+5N89UTfLwrTueAuE4MA4PRCrzB67NngJi3uwz64wkpVhY7Kev6YOJW0C7MttGJyPC2fFE9zKuMo3mI8sCwmKpKOrtCoRy/fK1FuQt80K4Uqi6y0sjqZaqY2VdRcZZ+szVbN4673BEvXnjE0flQOzZk8mDo96z49LS0tjT6+MIFeDbO5xX1RPHQQfXJ1pqqseQEUTr6ctHmqFv/LeH61t0VRuMr2N9EDBIUYBDCRx7s2/QF/vIv7H/PSwmQaX5FCPYLQ3/p6v3A6sCKePj5ko/hY44p3ZKGFLm620udHNPr0kEaHahJo0rAY6vSM74m+eKCFdixwVLi9Xw5Xfdo11fGqT7sgy0IFmRaVtA+vsNH66Ql0n9BfvWWWf1X2Q0+E0YaZSTQwLY6qh2tUMjDBrT+bq+wDKzJVlc3GlSXTmU2D6OzmPDVPe/nUTBqQ4p5EJ4/MoGe7t+53MX5kjkra+9eX0cq5hc5+4+d7xdLH5yZQenqa4/uXmgbYdesdR4VDsmn3+gqaNrGAXg3XnOfYY10t9Mnlmc4KmUd+32xwJOCxVQUKJ29u9uZ+7pyBzQeoocoGUxGDACFiTUyjs3Vj6dvbM+i796fRF1cm0bjKQU3ntST6/tY49TUn7C8ujaB+EY7ElJOVSD/cLKNbR4fQ728MtZ9vSqxlQxJowggr2RIszpg/lk+JpU8P22hMiYUe6NRPmT4qhvYujaeqoU2PmZEUSUdWJ1C6/d++r4bTK3Yx0RG0bX48bbVzfUx2/6P96OVXwunRp5uSI1fZZ9fbKCI8Qn3NfdpF9grb9T7Xazlpr5vmPnqZq+zjK32rspPiLHRwmfc+alVlr7NX2QMcVTb3aXPS7tc/hnr1sVCvly2UEJdAR2vzyBrveC28lOlbbxbZf7am30N2RhIV56fRcz18T+R5uem0ZVmxStpccb99ZAxNHpOnzlWUD6TPLk2iBzqH06KZRfTl1Sn0Zm0FVY7Ioz0bRtKvbsyg4sKBzscaXZlPB7Y6msV55Pfn12Yb9mUbJWdU2WAqYhAgRL69PZvqt1VSSXEOvR6p0ewpQ+zJe4q9unb8ka/fUkYHt5Sqr8eNylRJ+4HOYcqXF0ppzqQMde6r84WUk9mUyCaMsNG8CTb6w9Use1WYSA/ak65+riUrpsbSZ0ds1L1XmDN2en2CStrsVyc1ykg2bqbmxLxqahzNG+s+8js6MoLe36vRe3s0e2VucybuxPhIOrTCkRy3z0ugKcO9jxjv93oENazV7Im1KfFvmW2lhaNbrrJ/+kR/ql+S3OIypmOK7VX2ckeVLZ1nz7wQpZI2J2v+fvLIdKqZmeN2zdDBqTRtdBZdryujaWN8m2Y1rDiL5k4erJL2gQ3DaN7UIeprHoB2bn8VLZheSJ2fi6bYhKYBc7qqisH065sznQn22onJlJWTRQn2D4efXp3V4lQtHl3Olbd+v57I/R1pDhA0YhAgBLJzMlXSHls12BnjZM1J+/UIG2Vnp9EXl8dQ9z6xqon8+3er7NW14w/1eHuC4KTNyZu/90zauh69I+iXp9No9Uzvf6x11rgI+vacpprGXePcr61/fWWHlSrt1XbnZ/vTqCILrZ0ZR4vGx9KQ7ChVZZ/bZKX6FQluzeOcyK9ss9H40hi6314tc9LOTXM09e9cmEA5qVE0rSKW1kx1T7zcPH58lY0ubNBoRL4jcXCy5qT99POO1xTLVXaNRg/ZE7LrvZKK/DiqnZYontM99GQYnVibRbEWR2J/vZ+FBmfaaMnkdMrP0ig+Np4yUqxq3fERhY7fxyNPRdClXYVkTZD7v3v3jbUn7nIqGZIunne1fG6BvdrOoIlVuVS3cZiqqjk+oixHDUTTv2d9w2yqiVz//rEuFnu1PdP+ATCR4rU0unZysmrNefv0FLcKmudqn2lsEufmcj0p89Kkrkmbq2zX7wHuOjEIEAJn68fT2brx9sQ9057AB6iEXb+1gs4dqFR/mM/tr1CJm69dOX8wzal2VHGqyr5YRqWFjibe7n2imzWPu5o3PoFu1/vWH3lucwLd3GOlsaUWShD6sV/oGaYq7cKcKPrFcY2+OqbRF0ftjmjOPu0F45pXsXNGx9LJtVaVvPn79bPiacnEOJXAb+zUVKXNSdvzvpf6hKsmce7P5sFoHOPBaJy09Wu2zrHS6CLvlTPj3b3qliSpf6XzutFDNdo639GCwc3jPOWL52k3bMx19mmf2zpYNZHr91QMTaETGx0VsR7zxJX2ugWOClo6rzu5c7iqtj88M5a6vdT0c53ZW2n/3r0/+9bpifRaWNN7wX3aH5yfqpLs9OqhdHr/ePr0ysxmFTYPOuNBafrAND2hc5Lmfm5+jaiywZTEIECQqSr7zmz7H0+LqrT1Pm1O2nrTuJE5k7Pp1rFi5/c8EO29o/nqa662D68fQDZr0x/aCcPj6NIO79Xl48/1p4M18fTdeU1V2nUr4+nrM5pbEznbMCeOTqxzJIBu9gTOlbben80D0jhpP/+i+z3RURF0Z7+mmsf12O7FCVQ6yEJ9fh6uKm3uz+b4o8IKaNaYSFVpJ9j/1fu0l4x3JPA0WxSdWOVblT2rIoEmlnpvQn/6+Qg6viaTYqMdyZKbx/VKmxdXYevnZKkdvvR7eJW04xvyqTC3qbnaZrXR6tm5bn3Zo8sH0OJpuc7vJTyC/Pap0XTtYCUNL/HenH54+yjaVTvCrQpev2w4bVjhqIz3ba6iZQvK6MHOjveWB6Xp1zHXNcT5+pLiQSpJc4Lnc6iywZTEIECQ3WyoptlTh4rnvOHBaN+/M1INQnN8H0lfni+yJ2urqrS/OptH7x3OoT9cG6j6tHkgGjePlw8xrpZy0iPphwsabVsQp5rH6+3J+5uz9qr5sE0NQNOvWzI5lj6ss6lq2/V+VpAdpSrttET3vu7ne4TRtR02VWnrsS7dw+jd3Zrq09YrbZ6jzYm7odZG2SmOZnNO0Ly4ysWNGg1IcsQmlMTS4eU2NXqcm8dPrdZojA9V9iuvRNCBxYmqT1s6z3jk+Oa5abRlntyEzcl51ug02rUkR/Vn6/GCgUkqaetLnPLo8ct7i6lubQE1bCtSA9EiohLo7bpyStS8f3gqL86kO6dH04H15V6T5chhufYqe4I9ETd9KCgqyLFX2VPs1bPjgwlX2ptq+EOghZYtLKfPrs1yPiY3j99ocCyWwpU0V9yfXZ1NpfbEzef1HbxQZYPpiEGAIBpbNYQ+vzZDVTPSeW9WzhtE7x4rU19zwr51rIhq5gywV1NhdOHNgbRqtqM5nUePH65NtUtRzeNGA9FWTY+lHy5qVJrnPpXMU2ZKJF3daW2WsLna3rU4Xk354mrb9dzwIRb6qE6juS4Jm5vH39pio6SEpuQ+vSKW3t6h0XW7hWPjVLJmJ9fYVJ82N5E/8mR/2jDL/jOtsNEz9mTNSXvHPCvVLZGXK02Kj6LuPZteD2/NyXtqu17jacpwjY6tHkAvvtT8vYiLiXNuGOK6/jj3ZV/cUaD20+bv73skjPavzqeiPPt1j4apgWhr5uUpnLz1+4yc2DFMJe3nXZrFPfGUr88uTaaMjKYPFzzd6865aorXUp2xF/ok0EdvTaev359rr5qnqETN8VlTS1Q/dk5OtvpvUFXY9gStV9V6xV1a0jSLAcA0xCBAkHBF8+2duap5XDrvDfdl8+jx7n0c1Q9/z/O0+euywkRaNaflQU6udiyKo69O2qhff/dkK+GBaA809ke7OrbGMd2LdX7GXjnbr+Fqm6d8vb3LRpYo3z6YcKXNidozziujbbIn62M1NppYFuu8ZlxxLNUvtTkHo7nipvJDLjt8JcZFqaTtbS3yV1+LpqM1GRQT3byyjIuJVRuGSGuPTxyeRsfXN1XZI4vTaFRJy8lZkpycTO+fqlL92dJ53aGtI2nN4hLV79y5SzTtqq2gxbOL1SA0z2s5KfN/c55xpk8B42rb1pjQua+bEzaaxcG0xCBAEPAf0JsNU+1/EMvF877wXFyltVbNiKX3D1hVX7Z03l+ctC/Yq+2bu220enocpWqRzkFnbfVst+aJuWfvcDFhs+ryOFo+wZGoOFFvn2OjqHDjKWqMF1rhZUylc0Z4IBqPINfnabfV8e3DaF9tqddkyfO0PUeQtxYnaKm1hyttzxiAaYhBgCCYPbXYXtVMFM+F0oRhFvrFKRv1eElOeu1ZVUEsrZyUQE91dfxs2ckWmlXhffBZa3BlvXtZrloVTTrvL1Vln6ik53sZ9yFzk/mnFye1ailTgHuGGAQIAjNUMD16h9Ef39J8ahJvb7iqTkmIcjaDczN5/RKNnuwS+A8ns8emq4VVXPu32+L+R8MoKsZ9CVJP9ZtHqF2+pHMAHYYYBLhHHVkbT/PGdYwRwaPyY2mknXSuLTKSrc3maQcbL2N6cAuvhnfvfdgC8IsYBLgHDcyIott1Vr+WNG2vevQMp13z5ZHlbcFrj/PiKkNyvE/dCiR9w5BuvQP/AQSg3RGDAPegI2sTyJbg/zSz9mjuqHg17Us65w0vrsIroknnBmfZ1IpoXGlL54OlbuNwtYSpdA6gwxGDAPeYHr3DafXMpiUw72WWyEjn6PHWSLXF0bSKJLX2+Iu9o9R+2vU12WqeNlfa0j3BMrw027lhiHQeoMMRgwD3GG4S7wjN4uzVVyPa3CzOybosz0aLJqTS2NIktbiKdF2wvdIvtFU9gOmJQQAAADAfMQgAAADmIwYBAADAfMQgAAAAmI8YBAAAAPMRgwAAAGA+YhAAAADMRwwCAACA+YhBAAAAMB8xCAAAAOYjBgEAAMB8xCAAAACYjxgEAAAA8xGDAAAAYD5iEAAAAMxHDAIAAID5iEEAAAAwHzEIAAAA5iMGAQAAwHzEIAAAAJiPGAQAAADzEYMAAABgPmIQAAAAzEcMAgAAgPmIQQAAADAfMQgAAADmIwYBAADAfMQgAAAAmI8YBAAAAPMRgwAAAGA+YhAAAADMRwwCAACA+YhBAAAAMB8xCAAAAOYjBgEAAMB8xCAAAACYjxgEAAAA8xGDAAAAYD5iEAAAAMxHDAIAAID5iEEAAAAwHzEIAAAA5iMGAQAAwHzEIAAAAJiPGAQAAADzEYMAAABgPmIQAAAAzEcMAgAAgPmIQQAAADAfMQgAAADmIwYBAADAfMQgAAAAmI8YBAAAAPMRgwAAAGA+YhAAAADMRwwCAACA+YhBAAAAMB8xCAAAAOYjBgEAAMB8xCAAAACYjxgEAAAA8xGDAAAAYD5iEAAAAMxHDAIAAID5iEEAAAAwHzEIAAAA5iMGAQAAwHzEIAAAAJiPGAQAAADzEYMAAABgPmIQAAAAzEcMAgAAgPmIQQAAADAfMQgAAADmIwYBAADAfMQgAAAAmI8YBAAAAPMRgwAAAGA+YhAAAADMRwwCAACA+YhBAAAAMB8xCAAAAOYjBgEAAMB8xCAAAACYjxgEAAAA8xGDAAAAYD5iEAAAAMxHDAIAAID5iEEAAAAwHzEIAAAA5iMGAQAAwHzEIAAAAJiPGAQAAADzEYMAAABgPmIQAAAAzEcMAgAAgPmIQQAAADAfMQgAAADmIwYBAADAfMQgAAAAmMzr9P8BDWwroifiBRcAAAAASUVORK5CYII=" alt="Upgrade"
+       onerror="this.style.display='none'; var fb=document.querySelector('.header-fallback'); if(fb) fb.style.display='block';" />
+  <div class="header-fallback">UP<span>GRADE</span></div>
+</div>
+
+<div class="progress-container" id="progressContainer" style="display:none;">
+  <span class="progress-label">התקדמות</span>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+  </div>
+  <span class="progress-num" id="progressNum">0 / 10</span>
+</div>
+
+<div class="main">
+  <div class="card" id="mainCard"></div>
+</div>
+
+<div class="loading-overlay hidden" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-text">שולח את הדוח שלך...</div>
+</div>
+
+<script>
+// ============================================================
+// questions.js — inlined
+// ============================================================
+const questions = [
+  {
+    id: 1,
+    category: "מצב נכסים",
+    question: "כמה נכסי נדל\"ן בבעלותך היום?",
+    type: "choice",
+    options: [
+      { text: "אין — זו הרכישה הראשונה שלי", scores: { flip: 2, presale: 2, pinuiBinui: 3, maniav: 2 } },
+      { text: "אחד (דירת המגורים שלי)", scores: { flip: 2, presale: 3, pinuiBinui: 2, maniav: 2 } },
+      { text: "שניים ומעלה", scores: { flip: 3, presale: 1, pinuiBinui: 2, maniav: 3 } },
+    ],
+  },
+  {
+    id: 13,
+    category: "פרופיל אישי",
+    question: "מה גילך?",
+    type: "slider",
+    min: 18,
+    max: 75,
+    step: 1,
+    defaultValue: 35,
+    format: function(v) { return v + " שנים"; },
+    scores: function(v) {
+      if (v < 30) return { flip: 2, presale: 3, pinuiBinui: 3, maniav: 1 };
+      if (v < 45) return { flip: 3, presale: 3, pinuiBinui: 3, maniav: 2 };
+      if (v < 60) return { flip: 2, presale: 2, pinuiBinui: 2, maniav: 3 };
+      return { flip: 1, presale: 1, pinuiBinui: 2, maniav: 3 };
+    },
+  },
+  {
+    id: 2,
+    category: "הון עצמי",
+    question: "כמה הון עצמי אתה מעוניין להקדיש לטובת ההשקעה?",
+    type: "slider",
+    min: 100000,
+    max: 2000000,
+    step: 50000,
+    defaultValue: 500000,
+    format: function(v) { return v >= 2000000 ? "מעל 2,000,000 ₪" : formatMoney(v); },
+    scores: function(v) {
+      if (v < 300000) return { flip: 2, presale: 3, pinuiBinui: 1, maniav: 1 };
+      if (v < 700000) return { flip: 3, presale: 3, pinuiBinui: 2, maniav: 2 };
+      if (v < 1300000) return { flip: 2, presale: 2, pinuiBinui: 3, maniav: 3 };
+      return { flip: 1, presale: 1, pinuiBinui: 3, maniav: 3 };
+    },
+  },
+  {
+    id: 3,
+    category: "יכולת מימון",
+    question: "כמה מהתקציב החודשי שלך אתה מוכן להקצות להחזר משכנתא, מבלי שזה ילחץ עליך?",
+    type: "slider",
+    min: 2000,
+    max: 20000,
+    step: 500,
+    defaultValue: 5000,
+    format: function(v) { return v >= 20000 ? "מעל 20,000 ₪/חודש" : formatMoney(v) + "/חודש"; },
+    scores: function(v) {
+      if (v < 4000) return { flip: 2, presale: 2, pinuiBinui: 1, maniav: 1 };
+      if (v < 8000) return { flip: 2, presale: 2, pinuiBinui: 2, maniav: 2 };
+      if (v < 14000) return { flip: 2, presale: 2, pinuiBinui: 3, maniav: 3 };
+      return { flip: 1, presale: 1, pinuiBinui: 3, maniav: 3 };
+    },
+  },
+  {
+    id: 4,
+    category: "מטרת ההשקעה",
+    question: "תאר לעצמך שיחת ערב עם בן/בת הזוג (או עם עצמך), ואתם מסתכלים יחד על מה שקרה בזכות ההשקעה הזו. מה הכי היית רוצה שהשתנה?",
+    type: "choice",
+    options: [
+      { text: "\"ההון העצמי שלנו גדל משמעותית\" — זו התחושה שהכי חשובה לי", scores: { flip: 2, presale: 3, pinuiBinui: 3, maniav: 2 } },
+      { text: "\"יש לנו עכשיו הכנסה חודשית קבועה נוספת\" — זה מה שהייתי הכי רוצה להגיד", scores: { flip: 1, presale: 1, pinuiBinui: 2, maniav: 3 } },
+      { text: "\"סגרנו עסקה ויצאנו ברווח מהר\" — חשוב לי להראות תוצאה מיידית", scores: { flip: 3, presale: 2, pinuiBinui: 1, maniav: 1 } },
+      { text: "\"בנינו בסיס לעתיד — לפנסיה, לילדים\" — זה מה שהכי מדבר אליי", scores: { flip: 1, presale: 2, pinuiBinui: 3, maniav: 3 } },
+    ],
+  },
+  {
+    id: 5,
+    category: "טווח זמן",
+    question: "אם היית צריך לבחור: לקבל בערך 200,000 ₪ רווח תוך שנתיים, או פי 2-3 מזה — תוך 5-7 שנים — לאיזה כיוון היית נוטה?",
+    type: "choice",
+    options: [
+      { text: "הסכום הקטן, אבל מהר — אני מעדיף לסגור עסקה ולראות תוצאה", scores: { flip: 3, presale: 1, pinuiBinui: 1, maniav: 1 } },
+      { text: "משהו באמצע — טווח בינוני של 2-4 שנים מרגיש לי נכון", scores: { flip: 2, presale: 3, pinuiBinui: 1, maniav: 2 } },
+      { text: "הסכום הגדול — מוכן להמתין קצת יותר עבור רווח גבוה יותר", scores: { flip: 1, presale: 2, pinuiBinui: 3, maniav: 3 } },
+      { text: "גמיש לגמרי — הכל תלוי ברווח הסופי", scores: { flip: 1, presale: 1, pinuiBinui: 3, maniav: 3 } },
+    ],
+  },
+  {
+    id: 6,
+    category: "תזרים",
+    question: "מה מצב התזרים השוטף שלך?",
+    type: "choice",
+    options: [
+      { text: "אני זקוק להכנסה חודשית נוספת — זה חיוני עבורי", scores: { flip: 1, presale: 1, pinuiBinui: 1, maniav: 3 } },
+      { text: "הכנסה נוספת תשפר את המצב, אך אינני תלוי בה", scores: { flip: 2, presale: 2, pinuiBinui: 2, maniav: 2 } },
+      { text: "המצב הפיננסי שלי יציב — אינני זקוק לתזרים מהנכס", scores: { flip: 3, presale: 3, pinuiBinui: 3, maniav: 1 } },
+    ],
+  },
+  {
+    id: 8,
+    category: "מעורבות",
+    question: "איזה סוג מעורבות מתאים לך בעסקה?",
+    type: "choice",
+    options: [
+      { text: "פסיבי לחלוטין — חותם פעם אחת, ממתין לתוצאה, אין התעסקות שוטפת", scores: { flip: 1, presale: 3, pinuiBinui: 3, maniav: 1 } },
+      { text: "מעורבות קלה — מוכן לנהל שוכר, לטפל בתקלה מדי פעם", scores: { flip: 1, presale: 2, pinuiBinui: 2, maniav: 3 } },
+      { text: "מעורבות בינונית — מוכן לעקוב אחרי קבלן ולקבל החלטות תוך כדי תהליך", scores: { flip: 2, presale: 2, pinuiBinui: 2, maniav: 2 } },
+      { text: "מעורבות גבוהה — מוכן לנהל את העסקה מקרוב, זה כמו עסק שני בשבילי", scores: { flip: 3, presale: 1, pinuiBinui: 1, maniav: 1 } },
+    ],
+  },
+  {
+    id: 9,
+    category: "סיכון",
+    question: "תרחיש: היזם מודיע לך שהפרויקט שהיה אמור להימסר בעוד שנה — נדחה בשנה נוספת בגלל עיכובים בירוקרטיים. איך אתה מגיב?",
+    type: "choice",
+    options: [
+      { text: "לחץ גדול — עיכוב כזה משבש לי תוכניות אחרות, קשה לי עם חוסר ודאות לגבי מתי אראה את הכסף חזרה", scores: { flip: 2, presale: 1, pinuiBinui: 1, maniav: 3 } },
+      { text: "לא נעים, אבל מסתדר — לא תכננתי סביב התאריך המדויק ואני יכול לחכות", scores: { flip: 2, presale: 3, pinuiBinui: 2, maniav: 2 } },
+      { text: "לא מודאג — ידעתי מראש שבפרויקטים כאלה יש עיכובים, זה כבר מתומחר בציפיות שלי", scores: { flip: 2, presale: 2, pinuiBinui: 3, maniav: 1 } },
+    ],
+  },
+  {
+    id: 10,
+    category: "סיכון",
+    question: "איזה מהתרחישים הבאים הכי מלחיץ אותך?",
+    type: "choice",
+    options: [
+      { text: "גילית שהנכס ירד בשווי, וקיבלת בחזרה פחות ממה שהשקעת", scores: { flip: 1, presale: 2, pinuiBinui: 3, maniav: 3 } },
+      { text: "עברו חודשים ואתה לא רואה שקל אחד חוזר לחשבון", scores: { flip: 1, presale: 1, pinuiBinui: 1, maniav: 3 } },
+      { text: "הפרויקט נתקע, והכל נדחה שוב ושוב בלי לדעת מתי זה ייגמר", scores: { flip: 3, presale: 2, pinuiBinui: 1, maniav: 2 } },
+      { text: "שום דבר מכל אלה לא באמת מלחיץ אותי — אני רגוע עם כל תרחיש", scores: { flip: 3, presale: 3, pinuiBinui: 3, maniav: 2 } },
+    ],
+  },
+  {
+    id: 11,
+    category: "מצב אישי",
+    question: "האם אתה מתכנן להחליף את דירת המגורים שלך בעסקה הזו?",
+    type: "choice",
+    options: [
+      { text: "כן — אני משפר דיור", scores: { flip: 1, presale: 3, pinuiBinui: 2, maniav: 1 } },
+      { text: "לא — זו השקעה נפרדת", scores: { flip: 3, presale: 2, pinuiBinui: 3, maniav: 3 } },
+    ],
+  },
+];
+
+function formatMoney(n) { return n.toLocaleString('he-IL') + ' ₪'; }
+
+function calcBudget() {
+  var capital = answers[2] || 500000;
+  var monthly = answers[3] || 5000;
+  var propertyCount = answers[1] || 0;
+  var isFirst = propertyCount === 0;
+  var isAdditional = propertyCount >= 1;
+  var r = 0.05 / 12, n = 360;
+  var mortgageByPayment = Math.round(monthly * ((Math.pow(1+r,n)-1) / (r*Math.pow(1+r,n))));
+  var maxLTV = propertyCount === 0 ? 0.75 : propertyCount === 1 ? 0.70 : 0.50;
+  var CLOSING_FIXED_FEE = 45000;
+  var CLOSING_PCT = 0.05;
+  var purchaseTaxPct = isAdditional ? 0.08 : 0;
+
+  function solveBudget(useFixedFee) {
+    var feePct = useFixedFee ? purchaseTaxPct : (CLOSING_PCT + purchaseTaxPct);
+    var priceByLTV = useFixedFee
+      ? Math.round((capital - CLOSING_FIXED_FEE) / (1 - maxLTV + purchaseTaxPct))
+      : Math.round(capital / (1 - maxLTV + feePct));
+    var mortByLTV = Math.round(priceByLTV * maxLTV);
+    if (mortgageByPayment >= mortByLTV) {
+      var costs1 = useFixedFee ? (CLOSING_FIXED_FEE + Math.round(priceByLTV * purchaseTaxPct)) : Math.round(priceByLTV * feePct);
+      return { price: priceByLTV, mortgage: mortByLTV, costs: costs1, mortByLTV: mortByLTV };
+    }
+    var mortgage = mortgageByPayment;
+    var grossBudget1 = capital + mortgage;
+    var price = useFixedFee
+      ? Math.round((grossBudget1 - CLOSING_FIXED_FEE) / (1 + purchaseTaxPct))
+      : Math.round(grossBudget1 / (1 + feePct));
+    var costs2 = useFixedFee ? (CLOSING_FIXED_FEE + Math.round(price * purchaseTaxPct)) : (grossBudget1 - price);
+    return { price: price, mortgage: mortgage, costs: costs2, mortByLTV: mortByLTV };
+  }
+
+  var result = solveBudget(false);
+  var costsTier = result.price < 1000000 ? 'fixed' : 'percent';
+  if (costsTier === 'fixed') result = solveBudget(true);
+
+  var actualMortgage = result.mortgage;
+  var propertyPrice = result.price;
+  var closingCosts = result.costs;
+  var mortgageByLTV = result.mortByLTV;
+  var grossBudget = capital + actualMortgage;
+  var effectiveBudget = propertyPrice;
+  var actualLTV = propertyPrice > 0 ? Math.round((actualMortgage / propertyPrice) * 100) : 0;
+  var totalCostsPct = propertyPrice > 0 ? closingCosts / propertyPrice : 0;
+  return { capital: capital, monthly: monthly, actualMortgage: actualMortgage, grossBudget: grossBudget,
+    effectiveBudget: effectiveBudget, closingCosts: closingCosts, closingCostsPct: CLOSING_PCT,
+    purchaseTaxPct: purchaseTaxPct, totalCostsPct: totalCostsPct, costsTier: costsTier,
+    isFirst: isFirst, isAdditional: isAdditional, maxLTV: maxLTV, actualLTV: actualLTV,
+    mortgageByPayment: mortgageByPayment, mortgageByLTV: mortgageByLTV };
+}
+
+var investmentTypes = {
+  flip: {
+    name: "עסקת פליפ", icon: "🔄", tagline: "קנה עמוק מתחת לשוק, שפץ, מכור ברווח",
+    description: "הפרופיל שלך מתאים לעסקת פליפ — קנייה מתחת למחיר השוק, שיפוץ ממוקד ומכירה ברווח. המפתח להצלחה: לאתר נכס עמוק מתחת לשוק, כי בלי זה הרווח נשחק מעלויות שיפוץ ומיסוי. עסקה טובה מניבה 150,000–400,000 ₪ תוך 12–18 חודשים.",
+    checks: ["שמאי לפני הרכישה — לוודא שאתה קונה עמוק מתחת למחיר השוק","הצעת מחיר מפורטת מקבלן לפני חתימה — להבין את עלויות השיפוץ במדויק","בדיקת חובות ועיקולים בטאבו — הנכס חייב להיות נקי לחלוטין","בדיקת תכנון ובנייה — מה מותר לשנות, להרחיב, להוסיף","חישוב מס שבח + עלויות מכירה כחלק מכדאיות העסקה מהיום הראשון","עורך דין מטעמך מהרגע הראשון — לפני כל הבטחה או חתימה"],
+  },
+  presale: {
+    name: "פריסייל", icon: "📋", tagline: "קנה מוקדם במחיר מוזל, מכור בסיום הבנייה",
+    description: function(ans) {
+      var propertyCount = ans[1] || 0;
+      var base = "הפרופיל שלך מתאים לפריסייל — רכישה בשלב התכנון במחיר מוזל של 15%–25% מהמחיר הצפוי בסיום. עסקה פסיבית: הרווח נוצר מעצם הקנייה המוקדמת, ללא שיפוץ ועלייה על הגג.";
+      if (propertyCount === 0) return base + " יתרון מיסויי: המתנה של 18 חודשים מטופס 4 = פטור מלא ממס שבח — חיסכון של עשרות עד מאות אלפי שקלים.";
+      return base + " יתרון מיסויי: ספירת הזמן לפטור ממס שבח מתחילה ממסירת הדירה (טופס 4), לא מיום הרכישה — מאפשר תכנון מועד המכירה בצורה חכמה.";
+    },
+    checks: ["בדיקת הקבלן — פרויקטים קודמים, עמידה בלוחות זמנים, יציבות פיננסית","היתר בנייה תקף — חייב להיות קיים לפני חתימה על חוזה","ליווי בנקאי לפרויקט — מגן על הכסף שלך לאורך כל הבנייה","עורך דין מטעמך בלבד שיבדוק את חוזה הרכישה","לוח תשלומים — לוודא שאתה יכול לעמוד בו לאורך כל שלבי הבנייה","בדיקת מיקום מול תוכניות פיתוח עירוניות עתידיות"],
+  },
+  pinuiBinui: {
+    name: "פינוי בינוי", icon: "🏗️", tagline: "קנה ישן, קבל חדש — הרווח עובד בשבילך",
+    description: "הפרופיל שלך מתאים לפינוי בינוי — קונה דירה ישנה, מקבל דירה חדשה ומשודרגת ללא שיפוץ ועלייה על הגג. תזרים חיובי בזמן הבנייה, ודירה חדשה שניתן למנף לעסקה הבאה. מניסיון שטח: זו לרוב העסקה הרווחית ביותר בשוק הישראלי כיום.",
+    checks: ["בדיקת הכרזת הרשות המקומית — האזור חייב להיות מוכרז רשמית לפינוי-בינוי","בדיקת חוסן היזם — פרויקט ארוך, היזם חייב להחזיק שנים ארוכות","עורך דין המתמחה בפינוי-בינוי בלבד — לא עורך דין כללי","מפרט הדירה החדשה: גודל, קומה, חניה, מחסן, גמר","ביטוחות ובטוחות לפי חוק — מה קורה אם הפרויקט מתעכב","הבנת השלכות המס לפי מצב הנכסים שלך: מס שבח, מס רכישה"],
+  },
+  maniav: {
+    name: "נדל\"ן מניב", icon: "🏠", tagline: "נכס שמייצר הכנסה חודשית קבועה",
+    description: "הפרופיל שלך מתאים לנדל\"ן מניב — נכס שמייצר הכנסה חודשית קבועה ושקט נפשי. המפתח: תזרים חיובי אמיתי — שכירות גבוהה מהמשכנתא. טיפ: שילוב עם פינוי בינוי = שכירות היום + דירה חדשה בעתיד.",
+    checks: ["שמאי לפני הרכישה — לא לשלם מעל מחיר השוק","בדיקת שוק השכירות באזור — ביקוש, מחירים, אוכלוסיית שוכרים","חישוב תזרים אמיתי: שכירות פחות משכנתא, ועד בית, ארנונה, תחזוקה","ייעוץ מיסוי — מס הכנסה על שכירות, כדאיות חברה מול פרטי","בדיקת מצב הנכס — חוות דעת הנדסית לפני חתימה","בדיקת חובות ועיקולים בטאבו"],
+  },
+};
+
+function calcProjection(key) {
+  var b = calcBudget();
+  var prop = b.effectiveBudget;
+  var cap  = b.capital;
+  if (key === 'pinuiBinui') {
+    var years = 7;
+    var newAtHandover = prop + 800000;
+    var futureValue = Math.round(newAtHandover * Math.pow(1.04, years));
+    var profit = futureValue - prop;
+    var roi = Math.round((profit / cap) * 100);
+    return { key: key, years: years, timeLabel: years + " שנים",
+      rows: [{ label: 'קניית דירה ישנה', val: formatMoney(prop) }, { label: 'דירה חדשה ביום המסירה', val: formatMoney(newAtHandover) }, { label: 'שווי בעוד ' + years + ' שנים (4% שנתי)', val: formatMoney(futureValue), highlight: true }],
+      profit: profit, profitLabel: 'רווח צפוי על ההשקעה', roi: roi,
+      cta: 'הפוטנציאל שלך: ' + formatMoney(profit) + ' ב-' + years + ' שנים — בפגישה נבנה את תוכנית הפעולה המדויקת' };
+  }
+  if (key === 'presale') {
+    var years = 3;
+    var marketValue = Math.round(prop / 0.85);
+    var futureValue = Math.round(marketValue * Math.pow(1.04, years));
+    var profit = futureValue - prop;
+    var roi = Math.round((profit / cap) * 100);
+    return { key: key, years: years, timeLabel: years + " שנים",
+      rows: [{ label: 'מחיר רכישה (15% הנחת פריסייל)', val: formatMoney(prop) }, { label: 'שווי שוק אמיתי של הנכס', val: formatMoney(marketValue) }, { label: 'שווי בעוד ' + years + ' שנים (4% שנתי)', val: formatMoney(futureValue), highlight: true }],
+      profit: profit, profitLabel: 'רווח צפוי על ההשקעה', roi: roi,
+      cta: 'הפוטנציאל שלך: ' + formatMoney(profit) + ' ב-' + years + ' שנים — בפגישה נבנה את תוכנית הפעולה המדויקת' };
+  }
+  if (key === 'flip') {
+    var marketValue = Math.round(prop / 0.85);
+    var renovation = Math.round(prop * 0.08);
+    var salePrice = marketValue;
+    var profit = salePrice - prop - renovation;
+    var roi = Math.round((profit / cap) * 100);
+    return { key: key, years: null, timeLabel: '18 חודשים',
+      rows: [{ label: 'קנייה (15% מתחת לשוק)', val: formatMoney(prop) }, { label: 'עלות שיפוץ (8%)', val: formatMoney(renovation) }, { label: 'מכירה במחיר שוק מלא', val: formatMoney(salePrice), highlight: true }],
+      profit: profit, profitLabel: 'רווח נקי צפוי', roi: roi,
+      cta: 'הפוטנציאל שלך: ' + formatMoney(profit) + ' תוך 18 חודשים — בפגישה נבנה את תוכנית הפעולה המדויקת' };
+  }
+  if (key === 'maniav') {
+    var years = 7;
+    var monthlyRent = Math.round(prop * 0.05 / 12);
+    var totalRent = monthlyRent * 12 * years;
+    var futureValue = Math.round(prop * Math.pow(1.04, years));
+    var appreciation = futureValue - prop;
+    var profit = totalRent + appreciation;
+    var roi = Math.round((profit / cap) * 100);
+    return { key: key, years: years, timeLabel: years + " שנים", monthlyRent: monthlyRent,
+      rows: [{ label: 'שכירות חודשית (5% תשואה)', val: formatMoney(monthlyRent) + '/חודש' }, { label: 'סה"כ שכירות ב-' + years + ' שנים', val: formatMoney(totalRent) }, { label: 'עליית ערך הנכס (4% שנתי)', val: formatMoney(appreciation), highlight: true }],
+      profit: profit, profitLabel: 'סה"כ תשואה ב-' + years + ' שנים', roi: roi,
+      cta: 'הפוטנציאל שלך: ' + formatMoney(monthlyRent) + '/חודש + ' + formatMoney(appreciation) + ' עליית ערך — בפגישה נבנה את תוכנית הפעולה המדויקת' };
+  }
+}
+// ============================================================
+</script>
+<script>
+  const EMAILJS_SERVICE_ID   = 'YOUR_SERVICE_ID';
+  const EMAILJS_TEMPLATE_USER  = 'YOUR_TEMPLATE_USER';
+  const EMAILJS_TEMPLATE_ADMIN = 'YOUR_TEMPLATE_ADMIN';
+  const EMAILJS_PUBLIC_KEY   = 'YOUR_PUBLIC_KEY';
+  const WHATSAPP_NUMBER      = 'WHATSAPP_NUMBER_HERE'; // פורמט: 9725XXXXXXXX
+  // כתובת ה-Web App של Google Apps Script שמעבירה את תשובות השאלון ל-CRM (טאב "שאלון משקיעים").
+  // יש להחליף אחרי ביצוע ההוראות בקובץ הוראות-חיבור-שאלון.md — אותה כתובת בדיוק צריכה להיות גם בקובץ crm/index.html
+  const QUIZ_SYNC_URL = 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
+  try { if (typeof emailjs !== 'undefined') emailjs.init(EMAILJS_PUBLIC_KEY); } catch(e) {}
+
+  // ===== STATE =====
+  let currentStep = 'welcome'; // 'welcome' | 1..N | 'result' | 'contact' | 'success'
+  let answers = {};
+  let contactInfo = {};
+  let projectionUnlocked = false;
+  const TOTAL_Q = questions.length;
+  const DISPLAY_TOTAL = 10;
+
+  // ===== SKIP LOGIC =====
+  function shouldSkip(idx) {
+    const q = questions[idx];
+    // שאלה 11 — רלוונטית רק אם יש נכס אחד (index 1 בשאלה 1)
+    if (q.id === 11 && answers[1] !== 1) return true;
+    return false;
+  }
+
+  function nextStep(fromIdx) {
+    let next = fromIdx + 1;
+    while (next < TOTAL_Q && shouldSkip(next)) next++;
+    if (next >= TOTAL_Q) return 'result';
+    return next + 1;
+  }
+
+  function prevStep(fromIdx) {
+    let prev = fromIdx - 1;
+    while (prev >= 0 && shouldSkip(prev)) prev--;
+    if (prev < 0) return 'welcome';
+    return prev + 1;
+  }
+
+  // ===== PROGRESS =====
+  function updateProgress(cur, total) {
+    const pct = Math.round((cur / total) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressNum').textContent = `${cur} / ${total}`;
+  }
+
+  // ===== RENDER =====
+  function render() {
+    const card = document.getElementById('mainCard');
+    const prog = document.getElementById('progressContainer');
+
+    if (currentStep === 'welcome') {
+      prog.style.display = 'none';
+      card.innerHTML = renderWelcome();
+    } else if (currentStep === 'result') {
+      prog.style.display = 'none';
+      card.innerHTML = renderResult();
+    } else if (currentStep === 'contact') {
+      prog.style.display = 'none';
+      card.innerHTML = renderContact();
+    } else if (currentStep === 'success') {
+      prog.style.display = 'none';
+      card.innerHTML = renderSuccess();
+    } else {
+      const idx = currentStep - 1;
+      const visibleNum = questions.slice(0, idx + 1).filter((_, i) => !shouldSkip(i)).length;
+      updateProgress(Math.min(visibleNum, DISPLAY_TOTAL), DISPLAY_TOTAL);
+      prog.style.display = 'flex';
+      card.innerHTML = renderQuestion(questions[idx], idx);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // הפעלת אנימציית בארים אחרי render
+    if (currentStep === 'result') {
+      setTimeout(() => {
+        document.querySelectorAll('.score-bar-fill').forEach(el => {
+          el.style.width = el.dataset.target + '%';
+        });
+      }, 200);
+    }
+  }
+
+  // ===== WELCOME =====
+  function renderWelcome() {
+    return `
+      <div class="welcome-hero">
+        <div class="badge">שאלון פרופיל משקיע</div>
+        <h1>גלה איזה סוג השקעה<br/><span>הכי מתאים לך</span></h1>
+        <p>ענה על כמה שאלות קצרות ותקבל המלצה מותאמת אישית — עם הסבר מלא ורשימת בדיקות לשלב הבא.</p>
+        <div class="invest-types">
+          <div class="invest-type-item"><span>🔄</span> עסקת פליפ</div>
+          <div class="invest-type-item"><span>📋</span> פריסייל</div>
+          <div class="invest-type-item"><span>🏗️</span> פינוי בינוי</div>
+          <div class="invest-type-item"><span>🏠</span> נדל"ן מניב</div>
+        </div>
+        <button class="btn-start" onclick="startQuiz()">התחל את השאלון ←</button>
+        <div class="time-note">⏱ לוקח כ-3 דקות</div>
+      </div>`;
+  }
+
+  // ===== QUESTION =====
+  function renderQuestion(q, idx) {
+    let inputHtml = '';
+
+    if (q.type === 'choice') {
+      inputHtml = `<div class="options">` +
+        q.options.map((opt, i) => `
+          <button class="option-btn ${answers[q.id] === i ? 'selected' : ''}"
+                  onclick="selectChoice(${q.id}, ${i})">
+            ${opt.text}
+            <div class="check-circle"></div>
+          </button>`).join('') +
+        `</div>`;
+    }
+
+    if (q.type === 'slider') {
+      const val = answers[q.id] !== undefined ? answers[q.id] : q.defaultValue;
+      const budget = q.id === 3 ? calcBudget() : null;
+      inputHtml = `
+        <div class="slider-wrap">
+          <div class="slider-value-display" id="sliderDisplay_${q.id}">
+            ${q.format(val)}
+          </div>
+          <div class="slider-track">
+            <input type="range" id="slider_${q.id}"
+              min="${q.min}" max="${q.max}" step="${q.step}" value="${val}"
+              oninput="onSlider(${q.id}, this.value)" />
+          </div>
+          <div class="slider-labels">
+            <span>${q.format(q.min)}</span>
+            <span>${q.format(q.max)}</span>
+          </div>
+        </div>
+        ${budget ? renderBudgetBox(budget) : ''}`;
+    }
+
+    if (q.type === 'text') {
+      inputHtml = `
+        <textarea class="text-input" id="textAnswer"
+          placeholder="${q.placeholder}"
+          oninput="answers[${q.id}] = this.value">${answers[q.id] || ''}</textarea>`;
+    }
+
+    const isAnswered = (q.type === 'slider') || (q.type === 'text') || (answers[q.id] !== undefined);
+    const isLast = nextStep(idx) === 'result';
+
+    return `
+      <div class="category-badge">${q.category}</div>
+      <div class="question-text">${q.question}</div>
+      ${inputHtml}
+      <div class="nav-buttons">
+        ${idx > 0 ? `<button class="btn-back" onclick="goBack()">→ חזרה</button>` : '<div></div>'}
+        <button class="btn-next" id="btnNext"
+                ${isAnswered ? '' : 'disabled'}
+                onclick="goNext(${q.id}, ${idx})">
+          ${isLast ? 'לתוצאות שלי ←' : 'הבא ←'}
+        </button>
+      </div>`;
+  }
+
+  function renderBudgetBox(b) {
+    const costsLabel = b.isAdditional
+      ? `הוצאות נלוות + מס רכישה (${Math.round(b.totalCostsPct * 100)}%)`
+      : `הוצאות נלוות (${Math.round(b.closingCostsPct * 100)}%)`;
+    const leverageHint = !b.isFirst ? `
+      <div class="leverage-hint">
+        💡 מכיוון שיש בבעלותך נכס קיים, ייתכן שניתן להגדיל את כוח הקנייה שלך משמעותית באמצעות <strong>משכון הנכס הקיים</strong> — בכפוף לשוויו וליכולת ההחזר שלך. <span class="leverage-cta">בסוף השאלון נוכל לבחון זאת יחד.</span>
+      </div>` : '';
+    return `
+      <div class="budget-box" id="budgetBox">
+        <div class="budget-item">
+          <div class="val">${formatMoney(b.actualMortgage)}</div>
+          <div class="lbl">משכנתא | ${b.actualLTV}% מימון</div>
+        </div>
+        <div class="budget-item">
+          <div class="val" style="color:#e05a5a">${formatMoney(b.closingCosts)}</div>
+          <div class="lbl">${costsLabel}<br/><small style="font-size:10px;color:#aaa">משולם מההון העצמי</small></div>
+        </div>
+        <div class="budget-item total">
+          <div class="val">${formatMoney(b.effectiveBudget)}</div>
+          <div class="lbl">תקציב יעיל לרכישה</div>
+        </div>
+      </div>
+      ${leverageHint}`;
+  }
+
+  // ===== PINUI BINUI COMPARISON NOTE =====
+  function renderPinuiBinuiNote(winnerKey) {
+    if (winnerKey === 'pinuiBinui') return '';
+    const winnerProj = calcProjection(winnerKey);
+    const pbProj     = calcProjection('pinuiBinui');
+    if (!winnerProj || !pbProj) return '';
+    const diff = pbProj.profit - winnerProj.profit;
+    if (diff <= 0) return '';
+    return `
+      <div style="
+        background: rgba(201,168,76,0.07);
+        border: 1.5px solid rgba(201,168,76,0.28);
+        border-radius: 14px; padding: 16px 20px; margin-bottom: 14px;
+      ">
+        <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:6px;">
+          💡 כדאי לדעת — השוואה לפינוי בינוי
+        </div>
+        <div style="font-size:13px;color:var(--text);line-height:1.7;">
+          על פי הנתונים שלך, פינוי בינוי היה מניב רווח צפוי של
+          <strong style="color:var(--navy)">${formatMoney(pbProj.profit)}</strong> —
+          גבוה ב-<strong style="color:#c0392b">${formatMoney(diff)}</strong>
+          מהאלטרנטיבה המומלצת עבורך.<br/>
+          <span style="color:var(--gray)">ההמלצה התאימה לפרופיל שלך בפרמטרים כמו טווח זמן, מעורבות ותזרים — אך בפגישת הייעוץ נבחן יחד האם ניתן לשלב את שני העולמות ולמקסם את הרווח.</span>
+        </div>
+      </div>`;
+  }
+
+  // ===== PROJECTION =====
+  function renderProjection(key) {
+    const proj = calcProjection(key);
+    if (!proj) return '';
+    const rowsHtml = proj.rows.map(r => `
+      <div class="proj-row">
+        <span class="proj-label">${r.label}</span>
+        <span class="proj-val ${r.highlight ? 'highlight' : ''}">${r.val}</span>
+      </div>`).join('');
+
+    const innerContent = `
+      <div class="proj-rows">${rowsHtml}</div>
+      <div class="proj-profit">
+        <div>
+          <div class="proj-profit-label">${proj.profitLabel}</div>
+          <div class="proj-profit-val">+${formatMoney(proj.profit)}</div>
+        </div>
+        <div class="proj-roi">תשואה על ההון: ${proj.roi}%</div>
+      </div>`;
+
+    if (!projectionUnlocked) {
+      return `
+        <div class="projection-box">
+          <div class="proj-header">
+            <div class="proj-icon">📈</div>
+            <div>
+              <div class="proj-title">הכסף שלך בעוד ${proj.timeLabel}</div>
+              <div class="proj-sub">הנה מה שהתקציב שלך יכול לייצר בהשקעה זו</div>
+            </div>
+          </div>
+          <div class="proj-blur-wrap">
+            <div class="proj-blur-content">${innerContent}</div>
+            <div class="proj-lock-overlay">
+              <div class="proj-lock-icon">🔒</div>
+              <div class="proj-lock-text">גלה את הפוטנציאל המלא שלך</div>
+              <div class="proj-lock-sub">מחושב על פי הנתונים שהזנת — בחינם</div>
+              <button class="btn-unlock" onclick="currentStep='contact'; render()">הצג את החישוב ←</button>
+            </div>
+          </div>
+          <div class="proj-disclaimer">* הערכה אינדיקטיבית בלבד — מבוססת על ממוצעי שוק. אינה מהווה ייעוץ השקעות.</div>
+        </div>`;
+    }
+
+    return `
+      <div class="projection-box">
+        <div class="proj-header">
+          <div class="proj-icon">📈</div>
+          <div>
+            <div class="proj-title">הכסף שלך בעוד ${proj.timeLabel}</div>
+            <div class="proj-sub">הנה מה שהתקציב שלך יכול לייצר בהשקעה זו</div>
+          </div>
+        </div>
+        ${innerContent}
+        <div class="proj-disclaimer">* הערכה אינדיקטיבית בלבד — מבוססת על ממוצעי שוק. אינה מהווה ייעוץ השקעות.</div>
+      </div>`;
+  }
+
+  // ===== RESULT =====
+  function renderResult() {
+    const res = calcResult();
+    const type = investmentTypes[res.key];
+    const b = calcBudget();
+    const pct = res.percentages;
+
+    const typesMeta = {
+      flip:       { name: 'עסקת פליפ',    icon: '🔄' },
+      presale:    { name: 'פריסייל',       icon: '📋' },
+      pinuiBinui: { name: 'פינוי בינוי',   icon: '🏗️' },
+      maniav:     { name: 'נדל"ן מניב',    icon: '🏠' },
+    };
+
+    const scoresBars = Object.keys(typesMeta).map(k => {
+      const isWinner = k === res.key;
+      return `
+        <div class="score-row ${isWinner ? 'winner' : ''}">
+          <div class="score-name">
+            <span>${typesMeta[k].icon}</span>
+            <span>${typesMeta[k].name}</span>
+            ${isWinner ? '<span class="winner-tag">✓ מומלץ</span>' : ''}
+          </div>
+          <div class="score-bar-wrap">
+            <div class="score-bar-fill" data-target="${pct[k]}" style="width:0%"></div>
+          </div>
+          <div class="score-pct">${pct[k]}%</div>
+        </div>`;
+    }).join('');
+
+    const whyNot = buildWhyNot(res);
+
+    return `
+      <div class="result-page">
+        <div class="result-reveal">
+          <div class="result-icon animate-pop">${type.icon}</div>
+          <div class="result-label">הפרופיל שלך</div>
+          <div class="result-title animate-up">${type.name}</div>
+          <div class="result-tagline animate-up">${type.tagline}</div>
+          <div class="result-divider"></div>
+        </div>
+        <div class="result-description">${typeof type.description === 'function' ? type.description(answers) : type.description}</div>
+
+        <div class="scores-section">
+          <div class="scores-title">ציוני התאמה לפרופיל שלך</div>
+          ${scoresBars}
+        </div>
+
+        ${whyNot ? `<div class="why-not">${whyNot}</div>` : ''}
+
+        <div class="result-budget">
+          <div class="rb-item">
+            <div class="rv">${formatMoney(b.capital)}</div>
+            <div class="rl">הון עצמי</div>
+          </div>
+          <div class="rb-item">
+            <div class="rv">${formatMoney(b.actualMortgage)}</div>
+            <div class="rl">משכנתא אפשרית</div>
+          </div>
+          <div class="rb-item highlight">
+            <div class="rv">${formatMoney(b.effectiveBudget)}</div>
+            <div class="rl">תקציב יעיל לרכישה</div>
+          </div>
+        </div>
+
+        ${renderProjection(res.key)}
+        ${renderPinuiBinuiNote(res.key)}
+
+        <button class="btn-share-result" onclick="shareResult('${res.key}')">שתף את התוצאה שלי</button>
+      </div>`;
+  }
+
+  // ===== CONTACT =====
+  function renderContact() {
+    const res = calcResult();
+    const type = investmentTypes[res.key];
+    return `
+      <div class="contact-intro">
+        <h2>🔓 שחרר את החישוב</h2>
+        <p>הכנס פרטים כדי לגלות את הפוטנציאל המלא שלך ל<strong>${type.name}</strong></p>
+        <div class="gold-line"></div>
+      </div>
+      <div class="form-group">
+        <label>שם מלא *</label>
+        <input type="text" id="cName" placeholder="ישראל ישראלי" value="${contactInfo.name || ''}" />
+      </div>
+      <div class="form-group">
+        <label>טלפון *</label>
+        <input type="tel" id="cPhone" placeholder="05X-XXXXXXX" value="${contactInfo.phone || ''}" />
+      </div>
+      <div class="form-group">
+        <label>מייל <span style="color:var(--gray);font-weight:400">(אופציונלי)</span></label>
+        <input type="email" id="cEmail" placeholder="name@example.com" value="${contactInfo.email || ''}" />
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:24px">
+        <button class="btn-whatsapp" onclick="submitWhatsApp()">📱 שלח לי לוואטסאפ וגלה את החישוב ←</button>
+        <button class="btn-email-link" onclick="submitEmail()">✉️ שלח לי במייל במקום</button>
+      </div>
+      <div style="margin-top:14px">
+        <button class="btn-back" onclick="currentStep='result'; render()">→ חזרה לתוצאות</button>
+      </div>`;
+  }
+
+  // ===== SUCCESS =====
+  function renderSuccess() {
+    const res  = calcResult();
+    const type = investmentTypes[res.key];
+    const proj = calcProjection(res.key);
+    const firstName = contactInfo.name ? contactInfo.name.split(' ')[0] : '';
+    return `
+      <div class="success-page">
+        <div class="success-unlock-badge">🔓 החישוב נחשף</div>
+        <div class="success-profit-reveal">
+          <div class="success-profit-label">הרווח הצפוי שלך${firstName ? ` — ${firstName}` : ''}</div>
+          <div class="success-profit-number">+${proj ? formatMoney(proj.profit) : ''}</div>
+          <div class="success-profit-sub">${proj ? proj.profitLabel : ''} · תשואה על ההון: ${proj ? proj.roi : ''}%</div>
+        </div>
+        ${renderProjection(res.key)}
+        <p style="font-size:13px;color:var(--gray);margin-top:14px">פנינו אליך בוואטסאפ עם הפרטים המלאים ✅</p>
+      </div>`;
+  }
+
+  // ===== SCORING =====
+  function calcResult() {
+    const totals = { flip: 0, presale: 0, pinuiBinui: 0, maniav: 0 };
+    questions.forEach(q => {
+      if (q.type === 'choice' && answers[q.id] !== undefined) {
+        const s = q.options[answers[q.id]].scores;
+        Object.keys(totals).forEach(k => totals[k] += s[k]);
+      }
+      if (q.type === 'slider' && answers[q.id] !== undefined) {
+        const s = q.scores(answers[q.id]);
+        Object.keys(totals).forEach(k => totals[k] += s[k]);
+      }
+    });
+
+    // מניב רלוונטי רק אם תזרים חיוני
+    const wantsCashFlow = answers[4] === 1 || answers[6] === 0;
+    if (!wantsCashFlow) totals.maniav = 0;
+
+    // אילוצי תקציב מינימלי לפי סוג עסקה — מתחת לסף, העסקה לא ריאלית ולכן פסולה
+    const budgetNow = calcBudget().effectiveBudget;
+    const minBudget = { flip: 600000, maniav: 600000, pinuiBinui: 700000, presale: 1300000 };
+    Object.keys(minBudget).forEach(k => { if (budgetNow < minBudget[k]) totals[k] = 0; });
+
+    const key = Object.keys(totals).reduce((a, b) => totals[a] > totals[b] ? a : b);
+
+    // נרמול לאחוזים (הגבוה ביותר = 100%)
+    const maxScore = Math.max(...Object.values(totals));
+    const percentages = {};
+    Object.keys(totals).forEach(k => {
+      percentages[k] = maxScore > 0 ? Math.round((totals[k] / maxScore) * 100) : 0;
+    });
+
+    return { key, totals, percentages };
+  }
+
+  function buildWhyNot(res) {
+    const reasons = {
+      flip: {
+        short: 'פליפ',
+        why: {
+          timeHorizon: [5, 6, 7],   // answers[5] שמעדיפים זמן ארוך
+          passiveGoal: [4],          // answers[7] צבירת ערך
+          lowRisk: [9],              // answers[9] לחץ מעיכובים
+        },
+      },
+      presale: { short: 'פריסייל' },
+      pinuiBinui: { short: 'פינוי בינוי' },
+      maniav: { short: 'נדל"ן מניב' },
+    };
+
+    const runnerUp = Object.keys(res.totals)
+      .filter(k => k !== res.key && res.percentages[k] > 0)
+      .sort((a, b) => res.totals[b] - res.totals[a])[0];
+
+    if (!runnerUp) return '';
+
+    const runnerPct = res.percentages[runnerUp];
+    const winnerPct = res.percentages[res.key];
+    const gap = winnerPct - runnerPct;
+
+    const typeNames = { flip: 'עסקת פליפ', presale: 'פריסייל', pinuiBinui: 'פינוי בינוי', maniav: 'נדל"ן מניב' };
+    const runnerName = typeNames[runnerUp];
+    const winnerName = typeNames[res.key];
+
+    let reason = '';
+    if (runnerUp === 'flip' && answers[5] !== undefined && answers[5] >= 1)
+      reason = 'פליפ מתאים לטווח זמן קצר של עד שנתיים — שלא תואם את ההעדפה שלך.';
+    else if (runnerUp === 'maniav')
+      reason = 'נדל"ן מניב מתאים בעיקר כשתזרים חודשי הוא הצורך המרכזי — בפרופיל שלך יש אפשרות לתשואה גבוהה יותר.';
+    else if (runnerUp === 'presale' && answers[1] !== 1)
+      reason = 'פריסייל מציע יתרון מיסויי בעיקר למשפרי דיור — שלא מאפיין את המצב הנוכחי שלך.';
+    else
+      reason = `${runnerName} קיבל ציון גבוה אך ${winnerName} מתאים יותר לשילוב הספציפי של טווח הזמן, המטרה וסגנון המעורבות שלך.`;
+
+    return `<strong>💡 למה לא ${runnerName}?</strong> ${reason}`;
+  }
+
+  // ===== INTERACTIONS =====
+  function startQuiz() { currentStep = 1; render(); }
+
+  function selectChoice(qId, idx) {
+    answers[qId] = idx;
+    document.querySelectorAll('.option-btn').forEach((btn, i) => {
+      btn.classList.toggle('selected', i === idx);
+    });
+    const btn = document.getElementById('btnNext');
+    if (btn) btn.disabled = false;
+  }
+
+  function onSlider(qId, val) {
+    const num = parseInt(val);
+    answers[qId] = num;
+    const q = questions.find(q => q.id === qId);
+    const disp = document.getElementById('sliderDisplay_' + qId);
+    if (disp) disp.textContent = q.format(num);
+
+    // עדכון תיבת תקציב אם זו שאלת המשכנתא
+    if (qId === 3) {
+      const box = document.getElementById('budgetBox');
+      if (box) box.outerHTML = renderBudgetBox(calcBudget()).replace('<div class="budget-box"', '<div class="budget-box" id="budgetBox"');
+      // re-render budget box
+      const newBox = document.getElementById('budgetBox');
+      if (newBox) newBox.outerHTML = renderBudgetBox(calcBudget());
+    }
+  }
+
+  function goNext(qId, idx) {
+    if (questions[idx].type === 'slider' && answers[qId] === undefined) {
+      answers[qId] = questions[idx].defaultValue;
+    }
+    if (questions[idx].type === 'text') {
+      const ta = document.getElementById('textAnswer');
+      if (ta) answers[qId] = ta.value;
+    }
+    currentStep = nextStep(idx);
+    render();
+  }
+
+  function goBack() {
+    if (currentStep === 'result') {
+      let prev = TOTAL_Q - 1;
+      while (prev >= 0 && shouldSkip(prev)) prev--;
+      currentStep = prev + 1;
+    } else if (currentStep === 1) {
+      currentStep = 'welcome';
+    } else {
+      currentStep = prevStep(currentStep - 1);
+    }
+    render();
+  }
+
+  function collectContactFields() {
+    const name  = document.getElementById('cName').value.trim();
+    const phone = document.getElementById('cPhone').value.trim();
+    const email = (document.getElementById('cEmail') || {}).value?.trim() || '';
+    return { name, phone, email };
+  }
+
+  function submitWhatsApp() {
+    const { name, phone, email } = collectContactFields();
+    if (!name || !phone) { alert('אנא מלא שם וטלפון'); return; }
+    contactInfo = { name, phone, email };
+    projectionUnlocked = true;
+
+    const res  = calcResult();
+    const type = investmentTypes[res.key];
+    const proj = calcProjection(res.key);
+    const b    = calcBudget();
+
+    const msg = encodeURIComponent(
+      `שלום, שמי ${name}.\n` +
+      `מילאתי את שאלון פרופיל המשקיע של Upgrade וקיבלתי המלצה ל${type.name}.\n` +
+      `תקציב: ${formatMoney(b.effectiveBudget)} | רווח צפוי: ${proj ? formatMoney(proj.profit) : ''}\n` +
+      `אשמח לשמוע יותר 🙏`
+    );
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank');
+    sendWebhook('whatsapp');
+
+    // שליחת התראה לאדמין
+    const res2 = calcResult();
+    const type2 = investmentTypes[res2.key];
+    const answersText = questions.map(q => {
+      if (q.type === 'choice' && answers[q.id] !== undefined) return `${q.id}. ${q.question}\n   → ${q.options[answers[q.id]].text}`;
+      if (q.type === 'slider' && answers[q.id] !== undefined) return `${q.id}. ${q.question}\n   → ${q.format(answers[q.id])}`;
+      if (q.type === 'text') return `${q.id}. ${q.question}\n   → ${answers[q.id] || '(לא ענה)'}`;
+      return null;
+    }).filter(Boolean).join('\n\n');
+
+    emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ADMIN, {
+      to_email: 'mmoshe511@gmail.com',
+      investor_name: name, investor_phone: phone, investor_email: email || '—',
+      result_name: type2.name, budget_summary: formatMoney(b.effectiveBudget),
+      all_answers: answersText, checks_list: '(נשלח דרך וואטסאפ)',
+    }).catch(() => {});
+
+    currentStep = 'success';
+    render();
+  }
+
+  function submitEmail() {
+    const { name, phone, email } = collectContactFields();
+    if (!name || !phone || !email) { alert('אנא מלא שם, טלפון ומייל'); return; }
+    if (!/\S+@\S+\.\S+/.test(email)) { alert('כתובת מייל לא תקינה'); return; }
+    contactInfo = { name, phone, email };
+    projectionUnlocked = true;
+
+    const res  = calcResult();
+    const type = investmentTypes[res.key];
+    const b    = calcBudget();
+    const answersText = questions.map(q => {
+      if (q.type === 'choice' && answers[q.id] !== undefined) return `${q.id}. ${q.question}\n   → ${q.options[answers[q.id]].text}`;
+      if (q.type === 'slider' && answers[q.id] !== undefined) return `${q.id}. ${q.question}\n   → ${q.format(answers[q.id])}`;
+      if (q.type === 'text') return `${q.id}. ${q.question}\n   → ${answers[q.id] || '(לא ענה)'}`;
+      return null;
+    }).filter(Boolean).join('\n\n');
+    const checksText = type.checks.map((c, i) => `${i + 1}. ${c}`).join('\n');
+    const budgetText = `הון עצמי: ${formatMoney(b.capital)} | משכנתא: ${formatMoney(b.actualMortgage)} | תקציב: ${formatMoney(b.effectiveBudget)}`;
+    sendWebhook('email');
+    document.getElementById('loadingOverlay').classList.remove('hidden');
+    Promise.all([
+      emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ADMIN, {
+        to_email: 'mmoshe511@gmail.com',
+        investor_name: name, investor_phone: phone, investor_email: email,
+        result_name: type.name, budget_summary: budgetText,
+        all_answers: answersText, checks_list: checksText,
+      }),
+      emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_USER, {
+        to_email: email, to_name: name,
+        result_name: type.name, result_tagline: type.tagline,
+        result_description: typeof type.description === 'function' ? type.description(answers) : type.description,
+        budget_summary: budgetText, checks_list: checksText,
+      }),
+    ])
+    .catch(() => {})
+    .finally(() => {
+      document.getElementById('loadingOverlay').classList.add('hidden');
+      currentStep = 'success';
+      render();
+    });
+  }
+
+
+  function sendWebhook(channel) {
+    const res  = calcResult();
+    const type = investmentTypes[res.key];
+    const proj = calcProjection(res.key);
+    const b    = calcBudget();
+    const answersObj = {};
+    questions.forEach(q => {
+      if (answers[q.id] === undefined) return;
+      if (q.type === 'choice') answersObj[q.question] = q.options[answers[q.id]].text;
+      else if (q.type === 'slider') answersObj[q.question] = q.format(answers[q.id]);
+      else if (q.type === 'text') answersObj[q.question] = answers[q.id] || '';
+    });
+    const desc = typeof type.description === 'function' ? type.description(answers) : type.description;
+    const checksList = type.checks.map((c, i) => `${i+1}. ${c}`).join('\n');
+    const pdfHtml = `<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head><meta charset="UTF-8"/>
+<style>
+  body{font-family:Arial,sans-serif;direction:rtl;padding:40px;color:#1A1F36;max-width:700px;margin:0 auto}
+  h1{color:#0D1B3E;font-size:26px;margin-bottom:4px}
+  .tagline{color:#888;font-size:14px;margin-bottom:24px}
+  .gold{color:#C9A84C;font-weight:700}
+  .section{margin-bottom:20px}
+  .section h2{color:#0D1B3E;font-size:16px;border-bottom:2px solid #C9A84C;padding-bottom:6px;margin-bottom:10px}
+  .profit-box{background:#0D1B3E;color:white;border-radius:12px;padding:20px;text-align:center;margin-bottom:20px}
+  .profit-num{font-size:36px;font-weight:900;color:#C9A84C}
+  .profit-sub{font-size:13px;color:rgba(255,255,255,0.6);margin-top:6px}
+  .budget-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:14px}
+  .checks li{font-size:13px;margin-bottom:8px;line-height:1.6}
+  .footer{margin-top:40px;font-size:11px;color:#aaa;text-align:center}
+</style>
+</head>
+<body>
+<h1>פרופיל משקיע — ${contactInfo.name}</h1>
+<div class="tagline">הופק על ידי Upgrade | כיווי והדרכה בהשקעות נדל"ן</div>
+<div class="profit-box">
+  <div style="font-size:13px;color:rgba(255,255,255,0.6);margin-bottom:8px">ההמלצה שלנו עבורך</div>
+  <div style="font-size:22px;font-weight:800;color:white">${type.name}</div>
+  <div style="font-size:13px;color:rgba(255,255,255,0.7);margin:6px 0 16px">${type.tagline}</div>
+  <div style="font-size:13px;color:rgba(255,255,255,0.6)">רווח צפוי</div>
+  <div class="profit-num">+${proj ? formatMoney(proj.profit) : ''}</div>
+  <div class="profit-sub">${proj ? proj.profitLabel : ''} · תשואה על ההון: ${proj ? proj.roi : ''}%</div>
+</div>
+<div class="section">
+  <h2>למה זה מתאים לך?</h2>
+  <p style="font-size:14px;line-height:1.8">${desc}</p>
+</div>
+<div class="section">
+  <h2>התקציב שלך</h2>
+  <div class="budget-row"><span>הון עצמי</span><span class="gold">${formatMoney(b.capital)}</span></div>
+  <div class="budget-row"><span>משכנתא אפשרית</span><span class="gold">${formatMoney(b.actualMortgage)}</span></div>
+  <div class="budget-row"><span>תקציב לרכישה</span><span class="gold">${formatMoney(b.effectiveBudget)}</span></div>
+</div>
+<div class="section">
+  <h2>רשימת הבדיקות לשלב הבא</h2>
+  <ol class="checks">${type.checks.map(c => `<li>${c}</li>`).join('')}</ol>
+</div>
+<div class="footer">* הערכה אינדיקטיבית בלבד — מבוססת על ממוצעי שוק. אינה מהווה ייעוץ השקעות.</div>
+</body></html>`;
+
+    const payload = {
+      channel: channel,
+      name: contactInfo.name,
+      phone: contactInfo.phone,
+      email: contactInfo.email || '',
+      result_key: res.key,
+      result_name: type.name,
+      result_tagline: type.tagline,
+      result_description: desc,
+      checks_list: checksList,
+      budget_capital: b.capital,
+      budget_mortgage: b.actualMortgage,
+      budget_total: b.effectiveBudget,
+      budget_summary: `הון עצמי: ${formatMoney(b.capital)} | משכנתא: ${formatMoney(b.actualMortgage)} | תקציב לרכישה: ${formatMoney(b.effectiveBudget)}`,
+      profit_expected: proj ? proj.profit : null,
+      profit_expected_formatted: proj ? formatMoney(proj.profit) : null,
+      profit_years: proj ? proj.years : null,
+      profit_label: proj ? proj.profitLabel : null,
+      profit_roi: proj ? proj.roi : null,
+      answers: answersObj,
+      pdf_html: pdfHtml,
+    };
+    fetch('https://hook.heyy.io/automation/mMMioS0UEyOwvm3P', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }).catch(() => {});
+
+    if (QUIZ_SYNC_URL && QUIZ_SYNC_URL.indexOf('PASTE_') !== 0) {
+      fetch(QUIZ_SYNC_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+      }).catch(() => {});
+    }
+  }
+
+  function shareResult(key) {
+    const type = investmentTypes[key];
+    if (navigator.share) {
+      navigator.share({ title: 'פרופיל המשקיע שלי | Upgrade', text: `הפרופיל שלי: ${type.name} — ${type.tagline}`, url: window.location.href });
+    } else {
+      navigator.clipboard.writeText(window.location.href);
+      alert('הלינק הועתק!');
+    }
+  }
+
+  render();
+</script>
+</body>
+</html>
